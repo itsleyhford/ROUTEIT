@@ -19,7 +19,8 @@ export async function getDashboard(_req, res) {
         (SELECT COUNT(*) FROM users WHERE role = 'commuter' AND status = 'deactivated') AS deactivatedCommuters,
         (SELECT COUNT(*) FROM users WHERE role = 'commuter' AND created_at >= NOW() - INTERVAL 7 DAY) AS newCommutersThisWeek,
         (SELECT COUNT(*) FROM saved_routes)                                     AS savedRoutes,
-        (SELECT COUNT(*) FROM activity_logs WHERE DATE(created_at) = CURDATE()) AS activityToday
+        (SELECT COUNT(*) FROM activity_logs WHERE DATE(created_at) = CURDATE()) AS activityToday,
+        (SELECT COUNT(*) FROM route_reports WHERE status = 'pending')           AS pendingReports
     `),
   ]);
 

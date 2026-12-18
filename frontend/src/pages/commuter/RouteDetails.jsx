@@ -5,6 +5,7 @@ import TopBar from '../../components/TopBar.jsx';
 import CodeBadge from '../../components/CodeBadge.jsx';
 import RouteMap from '../../components/RouteMap.jsx';
 import Toast from '../../components/Toast.jsx';
+import ReportModal from '../../components/ReportModal.jsx';
 import { api } from '../../api/client.js';
 
 export default function RouteDetails() {
@@ -12,6 +13,7 @@ export default function RouteDetails() {
   const [toast, setToast] = useState('');
   const [saved, setSaved] = useState(Boolean(state?.savedId));
   const [error, setError] = useState('');
+  const [reporting, setReporting] = useState(false);
 
   if (!state?.option) return <Navigate to="/home" replace />;
   const { option, origin, destination } = state;
@@ -34,9 +36,12 @@ export default function RouteDetails() {
         back
         subtitle={`${origin.name} → ${destination.name}`}
         right={(
-          <button type="button" className="btn btn-secondary" onClick={save} disabled={saved}>
-            {saved ? '★ Saved' : '☆ Save this route'}
-          </button>
+          <div className="row">
+            <button type="button" className="btn btn-ghost" onClick={() => setReporting(true)}>⚑ Report a problem</button>
+            <button type="button" className="btn btn-secondary" onClick={save} disabled={saved}>
+              {saved ? '★ Saved' : '☆ Save this route'}
+            </button>
+          </div>
         )}
       />
       {error && <div className="alert alert-error">{error}</div>}
@@ -64,6 +69,14 @@ export default function RouteDetails() {
           </section>
         </div>
       </div>
+      {reporting && (
+        <ReportModal
+          routes={option.legs.map((l) => ({ id: l.routeId, code: l.code }))}
+          summary={`${option.legs.map((l) => l.code).join(' → ')}: ${origin.name} to ${destination.name}`}
+          onClose={() => setReporting(false)}
+          onSent={(m) => { setReporting(false); setToast(m); }}
+        />
+      )}
       <Toast message={toast} onDone={() => setToast('')} />
     </main>
   );

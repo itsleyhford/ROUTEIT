@@ -64,6 +64,7 @@ export default function Dashboard() {
         <StatCard label="Commuters" value={c.commuters} sub={`${c.activeCommuters ?? 0} active · ${c.deactivatedCommuters ?? 0} deactivated`} to="/admin/users" accent="navy" />
         <StatCard label="New this week" value={c.newCommutersThisWeek} sub="commuter sign-ups" to="/admin/users" />
         <StatCard label="Saved routes" value={c.savedRoutes} sub="by all commuters" accent="yellow" />
+        <StatCard label="Pending reports" value={c.pendingReports} sub="from commuters" to="/admin/reports" />
         <StatCard label="Activity today" value={c.activityToday} sub="log entries" to="/admin/activity-logs" accent="navy" />
       </div>
 

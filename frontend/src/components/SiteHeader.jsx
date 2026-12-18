@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
+import NotificationBell from './NotificationBell.jsx';
 
 // Top navigation bar shown on every commuter page of the website.
 const LINKS = [
   { to: '/home', label: 'Home', end: true },
   { to: '/codes', label: 'Jeepney Codes' },
   { to: '/saved', label: 'Saved Routes' },
+  { to: '/reports', label: 'My Reports' },
   { to: '/profile', label: 'Profile' },
 ];
 
@@ -32,6 +34,7 @@ export default function SiteHeader() {
           ))}
         </nav>
         <span className="spacer" />
+        <NotificationBell />
         <span className="site-user">
           <span className="avatar sm" aria-hidden="true">{initials}</span>
           <span className="site-user-name">{user?.fullName}</span>

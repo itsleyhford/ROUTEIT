@@ -88,3 +88,11 @@ INSERT INTO landmark_aliases (landmark_id, alias) VALUES
   (8, 'Carbon'), (8, 'Merkado sa Carbon'),
   (9, 'Capitol'),
   (10, 'Gaisano Talamban'), (10, 'Talamban');
+
+-- Sample route reports (commuter → admin). One already handled, one waiting.
+INSERT INTO route_reports (id, user_id, route_id, issue_type, route_summary, message, status, admin_reply, resolved_by, resolved_at, created_at) VALUES
+  (1, 2, 4, 'route_changed', '12L: Labangon – Ayala', '12L no longer passes Escario St. in the afternoon, it turns at Capitol.', 'resolved', 'Thanks Juan! We checked with the drivers and updated the 12L path.', 1, NOW() - INTERVAL 1 DAY, NOW() - INTERVAL 2 DAY),
+  (2, 2, 1, 'wrong_stop', '17B: Apas – Carbon', 'The 17B stop at Fuente is on the other side of the circle, near Robinsons.', 'pending', NULL, NULL, NULL, NOW() - INTERVAL 3 HOUR);
+
+INSERT INTO notifications (user_id, report_id, message, is_read, created_at) VALUES
+  (2, 1, 'Your report about 12L was resolved: Thanks Juan! We checked with the drivers and updated the 12L path.', TRUE, NOW() - INTERVAL 1 DAY);

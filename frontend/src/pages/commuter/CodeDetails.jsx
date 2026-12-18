@@ -4,12 +4,16 @@ import { useParams } from 'react-router-dom';
 import TopBar from '../../components/TopBar.jsx';
 import CodeBadge from '../../components/CodeBadge.jsx';
 import RouteMap from '../../components/RouteMap.jsx';
+import ReportModal from '../../components/ReportModal.jsx';
+import Toast from '../../components/Toast.jsx';
 import { api } from '../../api/client.js';
 
 export default function CodeDetails() {
   const { code } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [reporting, setReporting] = useState(false);
+  const [toast, setToast] = useState('');
 
   useEffect(() => {
     api.get(`/jeepney-routes/${encodeURIComponent(code)}`).then(setData).catch((e) => setError(e.message));
@@ -21,7 +25,12 @@ export default function CodeDetails() {
         title={data ? data.route.name : `Jeepney ${code}`}
         back
         subtitle={data ? `${data.route.vehicle_type} jeepney · ${data.stops.length} stops${data.route.path_description ? ` · via ${data.route.path_description}` : ''}` : null}
-        right={data ? <CodeBadge code={data.route.code} type={data.route.vehicle_type} size="lg" /> : null}
+        right={data ? (
+          <div className="row">
+            <button type="button" className="btn btn-ghost" onClick={() => setReporting(true)}>⚑ Report a problem</button>
+            <CodeBadge code={data.route.code} type={data.route.vehicle_type} size="lg" />
+          </div>
+        ) : null}
       />
       {error && <div className="alert alert-error">{error}</div>}
       {!data && !error && <div className="empty-state">Loading…</div>}
@@ -42,6 +51,15 @@ export default function CodeDetails() {
           </section>
         </div>
       )}
+      {reporting && data && (
+        <ReportModal
+          routes={[{ id: data.route.id, code: data.route.code }]}
+          summary={`${data.route.code}: ${data.route.name}`}
+          onClose={() => setReporting(false)}
+          onSent={(m) => { setReporting(false); setToast(m); }}
+        />
+      )}
+      <Toast message={toast} onDone={() => setToast('')} />
     </main>
   );
 }

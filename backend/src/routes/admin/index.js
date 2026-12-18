@@ -6,6 +6,7 @@ import * as landmarks from '../../controllers/admin/landmarks.controller.js';
 import * as users from '../../controllers/admin/users.controller.js';
 import * as logs from '../../controllers/admin/activityLogs.controller.js';
 import * as dashboard from '../../controllers/admin/dashboard.controller.js';
+import * as reports from '../../controllers/admin/reports.controller.js';
 import asyncHandler from '../../utils/asyncHandler.js';
 
 const router = Router();
@@ -34,5 +35,9 @@ router.patch('/users/:id/status', asyncHandler(users.setStatus));
 router.post('/users/:id/reset', asyncHandler(users.resetAccount));
 router.get('/activity-logs', asyncHandler(logs.list));
 router.get('/activity-logs/:id', asyncHandler(logs.getOne));
+
+// Route issue reports from commuters
+router.get('/reports', asyncHandler(reports.list));
+router.patch('/reports/:id', asyncHandler(reports.resolve));
 
 export default router;

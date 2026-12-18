@@ -13,9 +13,11 @@ import RouteResults from './pages/commuter/RouteResults.jsx';
 import RouteDetails from './pages/commuter/RouteDetails.jsx';
 import CodeSearch from './pages/commuter/CodeSearch.jsx';
 import CodeDetails from './pages/commuter/CodeDetails.jsx';
+import MyReports from './pages/commuter/MyReports.jsx';
 import SavedRoutes from './pages/commuter/SavedRoutes.jsx';
 import Profile from './pages/commuter/Profile.jsx';
 
+import Reports from './pages/admin/Reports.jsx';
 import AdminLogin from './pages/admin/AdminLogin.jsx';
 import Dashboard from './pages/admin/Dashboard.jsx';
 import RouteList from './pages/admin/RouteList.jsx';
@@ -47,6 +49,7 @@ export default function App() {
           <Route path="/codes" element={<CodeSearch />} />         {/* 10 */}
           <Route path="/codes/:code" element={<CodeDetails />} />  {/* 11 */}
           <Route path="/saved" element={<SavedRoutes />} />        {/* 13 */}
+          <Route path="/reports" element={<MyReports />} />        {/* Route issue reports */}
           <Route path="/profile" element={<Profile />} />          {/* 14 + 15 */}
         </Route>
       </Route>
@@ -63,6 +66,7 @@ export default function App() {
           <Route path="landmarks" element={<Landmarks />} />               {/* 58 */}
           <Route path="users" element={<Users />} />                       {/* 59 / 60 */}
           <Route path="activity-logs" element={<ActivityLogs />} />        {/* 61 */}
+          <Route path="reports" element={<Reports />} />                   {/* Route issue reports */}
           <Route path="profile" element={<AdminProfile />} />              {/* 62 */}
         </Route>
       </Route>

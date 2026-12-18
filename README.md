@@ -127,7 +127,7 @@ Pick **one** of these. Both give the same result.
 1. Open your **Local instance** connection.
 2. **File → Open SQL Script…** → choose `database/schema.sql` → click the **lightning bolt** (Execute All, `Ctrl+Shift+Enter`).
 3. **File → Open SQL Script…** → choose `database/seed.sql` → click the **lightning bolt** again.
-4. In the **Schemas** panel, click the refresh icon. You should see the `routeit` database with 8 tables.
+4. In the **Schemas** panel, click the refresh icon. You should see the `routeit` database with 10 tables.
 
 Order matters: `schema.sql` first (it creates the database and tables), then `seed.sql` (sample data and demo accounts). Both files start with `USE routeit;`, so you don't need to pick a default schema.
 
@@ -197,6 +197,8 @@ Log in with the demo accounts above. Every item below reads from or writes to My
 | **Update** | Admin → Boarding Points → click a row → edit → Save (also Edit Route) | Change the landmark hint, save, the table refreshes | `boarding_points` |
 | **Delete** | Admin → Routes → **Delete** (also Saved Routes → Remove) | Confirmation dialog, then the row is gone | `jeepney_routes` (+ its `route_stops` via ON DELETE CASCADE) |
 | **Transaction** (2 actors) | Admin → User Accounts → select a commuter → **Deactivate / Reactivate / Reset account** | The **Administrator** changes the **Commuter's** account. The commuter is locked out on their next request (try it in a second browser). | `users` + `activity_logs` in one transaction |
+| **Transaction #2** (2 actors, both act) | Commuter → Route Details → **⚑ Report a problem**; Admin → **Route Reports** → reply → **Mark resolved / Dismiss**; Commuter → 🔔 bell and **My Reports** | The **Commuter** reports a wrong stop or code. The **Administrator** replies and resolves it. The commuter sees the reply. | `route_reports` + `notifications` + `activity_logs` in one transaction |
+| **Route path editor** | Admin → Routes → + Add Route / click a route | Click boarding points on the map in order, drag or ↑ ↓ to reorder, × to remove, Save | `jeepney_routes` + `route_stops` + `activity_logs` in one transaction |
 
 ### How the transaction works
 
@@ -213,6 +215,19 @@ COMMIT                                            -- both saved together
 
 The same pattern is used when a commuter saves a route (`saved_routes` + `activity_logs`) and when an admin adds or edits a route (`jeepney_routes` + `route_stops` + `activity_logs`). For example, adding a route with a code that already exists fails, so none of its stops are saved either.
 
+**Transaction #2: resolving a route report** (`backend/src/controllers/admin/reports.controller.js`)
+
+```
+START TRANSACTION
+  SELECT ... FROM route_reports WHERE id = ? FOR UPDATE      -- lock it so two admins can't handle it at once
+  UPDATE route_reports SET status = 'resolved', admin_reply = ?, resolved_by = ?, resolved_at = NOW()
+  INSERT INTO notifications (user_id, report_id, message)   -- the commuter sees the reply
+  INSERT INTO activity_logs (...)                            -- REPORT_RESOLVE
+COMMIT   -- or ROLLBACK, e.g. if the report was already handled (409)
+```
+
+**Demo script for transaction #2:** as Juan, open any route → **Report a problem** → send. In the admin window open **Route Reports** (the dashboard shows the pending count) → select it → write a reply → **Mark resolved**. Back in Juan's window, the 🔔 bell shows 1 new notification and **My Reports** shows *Resolved* with the admin's reply.
+
 **Demo script for the transaction:** open the commuter app in a normal window (logged in as Juan) and the admin panel in a private window. Deactivate Juan → in Juan's window, tap any tab → he is logged out. Then open Admin → Activity Logs to show the `ACCOUNT_DEACTIVATE` record written in the same transaction.
 
 ---
@@ -228,6 +243,7 @@ The same pattern is used when a commuter saves a route (`saved_routes` + `activi
 | Saved Routes Management | Commuter | `savedRoutes.controller.js` | Saved Routes |
 | Route Data Management | Admin | `admin/routes`, `admin/boardingPoints`, `admin/landmarks` | Routes, Add/Edit Route, Boarding Points, Landmarks & Aliases |
 | User and Activity Management | Admin | `admin/users`, `admin/activityLogs`, `services/activityLog.js` | User Accounts, Activity Logs |
+| Route Reports (feedback) | Commuter, Admin | `reports.controller.js`, `admin/reports.controller.js` | Report a problem (Route/Code Details), My Reports, bell; Route Reports (admin) |
 
 > The AI Chatbot module from the FDD is **not included** in this version, by the team's decision.
 
@@ -237,7 +253,7 @@ Out of scope (Project Charter): fare computation, real-time vehicle tracking, na
 
 ## Database design
 
-8 tables (`database/schema.sql`):
+10 tables (`database/schema.sql`):
 
 ```
 users ─────────────┬──< saved_routes >── boarding_points (origin, destination)
@@ -258,6 +274,8 @@ landmarks >── boarding_points                            ← "Ayala" → Aya
 | `landmarks`, `landmark_aliases` | Names commuters actually use ("USC TC", "Fuente", "Ayala") so the search box understands them |
 | `saved_routes` | A commuter's saved trip, including a JSON snapshot of the chosen option |
 | `activity_logs` | Who did what and when (login, add route, deactivate account…), filtered by date in the admin panel |
+| `route_reports` | Problems commuters report about a route (`issue_type`, message), with `status` pending / resolved / dismissed, the admin's reply, who resolved it and when |
+| `notifications` | Messages to a commuter (e.g. "Your report about 17B was resolved"), written in the same transaction as the resolve step; `is_read` drives the bell |
 
 ---
 
@@ -295,6 +313,11 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 | GET | `/jeepney-routes/:code` | commuter | Route path and stops of one code |
 | GET / POST | `/saved-routes` | commuter | List / save a route |
 | GET / DELETE | `/saved-routes/:id` | commuter | Open / remove a saved route |
+| POST | `/reports` | commuter | Report a problem with a route |
+| GET | `/reports/mine` | commuter | My reports with status and admin reply |
+| GET / POST | `/notifications`, `/notifications/read` | commuter | Bell: latest notifications, mark all read |
+| GET | `/admin/reports?status=` | admin | List reports (pending / resolved / dismissed) |
+| PATCH | `/admin/reports/:id` | admin | Resolve or dismiss with a reply (**transaction**) |
 | CRUD | `/admin/routes` | admin | Jeepney routes with ordered stops |
 | CRUD | `/admin/boarding-points` | admin | Boarding points (map pin) |
 | CRUD | `/admin/landmarks` | admin | Landmarks and aliases |

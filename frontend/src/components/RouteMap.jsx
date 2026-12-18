@@ -1,8 +1,11 @@
 // Shows stops and the route line on an OpenStreetMap map (Leaflet, free, no API key).
 // Pass `legs` (from route search) or `stops` (one jeepney code).
 // Pass `onPick` to let the admin click the map to pin a location.
+// Pass `choices` + `onChoose` for the route path editor: every boarding point is shown, clicking one
+// adds it (or removes it) and the chosen stops are numbered in order.
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker, Marker, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 const CEBU_CENTER = [10.3157, 123.8854];
@@ -24,12 +27,17 @@ function FitToPoints({ points }) {
   return null;
 }
 
-export default function RouteMap({ legs, stops, pin, onPick, tall = false }) {
+/** Round red marker with the stop's number, used by the route path editor. */
+const numberIcon = (n) => L.divIcon({ className: 'num-marker', html: `<span>${n}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
+
+export default function RouteMap({ legs, stops, pin, onPick, choices, onChoose, tall = false }) {
   const lines = legs
     ? legs.map((l) => l.stops)
     : stops ? [stops] : [];
   const allPoints = lines.flat();
-  const fitPoints = pin ? [[pin.latitude, pin.longitude]] : allPoints.map((p) => [p.latitude, p.longitude]);
+  const fitSource = choices && allPoints.length < 2 ? choices : allPoints;
+  const fitPoints = pin ? [[pin.latitude, pin.longitude]] : fitSource.map((p) => [p.latitude, p.longitude]);
+  const chosen = new Set(allPoints.map((p) => p.id));
   const center = pin ? [pin.latitude, pin.longitude] : allPoints[0] ? [allPoints[0].latitude, allPoints[0].longitude] : CEBU_CENTER;
 
   return (
@@ -42,7 +50,17 @@ export default function RouteMap({ legs, stops, pin, onPick, tall = false }) {
         {lines.map((line, i) => (
           <Polyline key={i} positions={line.map((p) => [p.latitude, p.longitude])} pathOptions={{ color: LEG_COLORS[i % LEG_COLORS.length], weight: 5 }} />
         ))}
-        {allPoints.map((p, i) => (
+        {choices?.filter((p) => !chosen.has(p.id)).map((p) => (
+          <CircleMarker key={`c${p.id}`} center={[p.latitude, p.longitude]} radius={8} pathOptions={{ color: '#12355B', fillColor: '#FFFFFF', fillOpacity: 1, weight: 3 }} eventHandlers={{ click: () => onChoose(p) }}>
+            <Tooltip>{p.name} · click to add</Tooltip>
+          </CircleMarker>
+        ))}
+        {choices && allPoints.map((p, i) => (
+          <Marker key={`n${p.id}-${i}`} position={[p.latitude, p.longitude]} icon={numberIcon(i + 1)} eventHandlers={{ click: () => onChoose(p) }}>
+            <Tooltip>{i + 1}. {p.name} · click to remove</Tooltip>
+          </Marker>
+        ))}
+        {!choices && allPoints.map((p, i) => (
           <CircleMarker key={`${p.id}-${i}`} center={[p.latitude, p.longitude]} radius={7} pathOptions={{ color: '#14171C', fillColor: '#FFC72C', fillOpacity: 1 }}>
             <Tooltip>{p.name}</Tooltip>
           </CircleMarker>

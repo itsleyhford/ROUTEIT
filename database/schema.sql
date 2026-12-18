@@ -22,6 +22,8 @@ CREATE DATABASE IF NOT EXISTS routeit
 USE routeit;
 
 -- Drop in reverse dependency order so the script can be re-run.
+DROP TABLE IF EXISTS notifications;
+DROP TABLE IF EXISTS route_reports;
 DROP TABLE IF EXISTS activity_logs;
 DROP TABLE IF EXISTS saved_routes;
 DROP TABLE IF EXISTS landmark_aliases;
@@ -160,4 +162,43 @@ CREATE TABLE activity_logs (
   created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
   KEY idx_logs_created_at (created_at)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- route_reports: a commuter reports a problem with a jeepney route
+-- (wrong stop, wrong code, route changed...). An admin reviews it and
+-- marks it resolved or dismissed with a reply. Commuter + admin = 2 actors.
+-- ---------------------------------------------------------------------
+CREATE TABLE route_reports (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id        INT UNSIGNED NOT NULL,                 -- commuter who reported
+  route_id       INT UNSIGNED NULL,                     -- jeepney route it is about
+  issue_type     ENUM('wrong_stop','wrong_code','route_changed','missing_stop','other') NOT NULL,
+  route_summary  VARCHAR(200) NULL,                     -- e.g. "13C → 17B: USC TC to Carbon"
+  message        VARCHAR(1000) NOT NULL,
+  status         ENUM('pending','resolved','dismissed') NOT NULL DEFAULT 'pending',
+  admin_reply    VARCHAR(1000) NULL,
+  resolved_by    INT UNSIGNED NULL,                     -- admin who handled it
+  resolved_at    DATETIME NULL,
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_report_user  FOREIGN KEY (user_id)     REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_report_route FOREIGN KEY (route_id)    REFERENCES jeepney_routes(id) ON DELETE SET NULL,
+  CONSTRAINT fk_report_admin FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL,
+  KEY idx_reports_status (status)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- notifications: messages to a commuter, e.g. "Your report was resolved".
+-- Written in the same transaction as the admin's resolve step.
+-- ---------------------------------------------------------------------
+CREATE TABLE notifications (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  report_id   INT UNSIGNED NULL,
+  message     VARCHAR(500) NOT NULL,
+  is_read     BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_notif_user   FOREIGN KEY (user_id)   REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notif_report FOREIGN KEY (report_id) REFERENCES route_reports(id) ON DELETE CASCADE,
+  KEY idx_notif_user (user_id, is_read)
 ) ENGINE=InnoDB;
