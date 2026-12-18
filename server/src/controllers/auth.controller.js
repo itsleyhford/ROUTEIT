@@ -51,7 +51,7 @@ export async function login(req, res) {
   res.json({ token: signToken(user), user: publicUser(user) });
 }
 
-// POST /api/auth/logout  (the token is deleted on the client; this records the log)
+// POST /api/auth/logout  (the token is deleted by the frontend; this records the log)
 export async function logout(req, res) {
   await logActivity(req, 'LOGOUT', { entityType: 'user', entityId: req.user.id });
   res.json({ message: 'Logged out.' });

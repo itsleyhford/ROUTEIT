@@ -1,5 +1,5 @@
 {
-  "name": "routeit-client",
+  "name": "routeit-frontend",
   "version": "0.1.0",
   "private": true,
   "description": "ROUTE IT frontend: React + Vite (mobile-first commuter app and desktop admin panel)",

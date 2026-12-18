@@ -1,5 +1,5 @@
 // Authentication (who are you?) and authorization (are you allowed?).
-// The client sends:  Authorization: Bearer <token>
+// The frontend sends:  Authorization: Bearer <token>
 import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
 import { query } from '../config/db.js';

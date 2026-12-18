@@ -48,7 +48,7 @@ export async function create(req, res) {
   res.status(201).json({ id: result.insertId, message: 'Route saved.' });
 }
 
-// DELETE /api/saved-routes/:id   (the client shows a confirmation first)
+// DELETE /api/saved-routes/:id   (the frontend shows a confirmation first)
 export async function remove(req, res) {
   const id = toId(req.params.id);
   const result = await query('DELETE FROM saved_routes WHERE id = ? AND user_id = ?', [id, req.user.id]);

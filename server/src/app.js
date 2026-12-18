@@ -8,7 +8,7 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
-app.use(cors({ origin: env.clientOrigin }));
+app.use(cors({ origin: env.frontendOrigin }));
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api', apiRoutes);

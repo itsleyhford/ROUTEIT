@@ -25,7 +25,7 @@ ROUTE IT helps commuters find which jeepney to ride in Cebu City. A commuter typ
 
 ```
 ROUTEIT/
-├── package.json            ← root: runs client + server together (npm workspaces)
+├── package.json            ← root: runs frontend + server together (npm workspaces)
 ├── database/
 │   ├── schema.sql          ← all CREATE TABLE statements
 │   └── seed.sql            ← sample Cebu routes, stops, landmarks
@@ -44,7 +44,7 @@ ROUTEIT/
 │       ├── services/       ← business logic (route search engine, place lookup, logs)
 │       └── utils/          ← small helpers (validation, errors)
 │
-└── client/                 ← FRONTEND (React + Vite)
+└── frontend/               ← FRONTEND (React + Vite)
     ├── vite.config.js      ← forwards /api to the server in development
     └── src/
         ├── main.jsx        ← React entry point
@@ -93,7 +93,7 @@ git clone https://github.com/itsleyhford/ROUTEIT.git
 cd ROUTEIT
 ```
 
-### 3. Install packages (one command installs client and server)
+### 3. Install packages (one command installs frontend and server)
 
 ```bash
 npm install
@@ -144,9 +144,9 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Runs backend (port 5000) and frontend (port 5173) together |
-| `npm run dev:server` / `npm run dev:client` | Runs only one side |
+| `npm run dev:server` / `npm run dev:frontend` | Runs only one side |
 | `npm run db:init` | Rebuilds the database with sample data |
-| `npm run build` | Builds the frontend for deployment (`client/dist`) |
+| `npm run build` | Builds the frontend for deployment (`frontend/dist`) |
 
 ### Common problems
 
@@ -154,7 +154,7 @@ npm run dev
 |---|---|
 | `Could not connect to MySQL` | MySQL isn't running (start it in XAMPP), or `DB_PASSWORD` in `server/.env` is wrong. |
 | `ER_NOT_SUPPORTED_AUTH_MODE` | Your MySQL user uses an old auth plugin. In MySQL Workbench run: `ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'yourpassword';` |
-| Port 5000 or 5173 is already in use | Change `PORT` in `server/.env` (and the proxy in `client/vite.config.js`). |
+| Port 5000 or 5173 is already in use | Change `PORT` in `server/.env` (and the proxy in `frontend/vite.config.js`). |
 | Map is grey | The map needs internet to load OpenStreetMap tiles. |
 
 ---
@@ -257,7 +257,7 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 
 ## Design system
 
-From the team's approved Design System v1 (`client/src/styles/tokens.css`):
+From the team's approved Design System v1 (`frontend/src/styles/tokens.css`):
 
 - Primary red `#C8102E`, secondary navy `#12355B`, accent yellow `#FFC72C`
 - Font: **Barlow** (Code 32, H1 28, H2 22, H3 18, Body 16, Caption 13)
