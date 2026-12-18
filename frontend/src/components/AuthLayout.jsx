@@ -17,6 +17,10 @@ const PANELS = {
     title: "Join ROUTE IT. It's free.",
     points: ['Sign up in two quick steps', 'No more asking which jeepney to ride', 'Your saved routes follow your account', 'Your details are protected under RA 10173'],
   },
+  '/change-password': {
+    title: 'Keep your account safe.',
+    points: ['Your account was reset by an administrator', 'Use the temporary password one last time', 'Then choose a password only you know', 'You will go straight back to ROUTE IT'],
+  },
   '/admin/login': {
     title: 'ROUTE IT Administrator',
     points: ['Keep jeepney routes and stops up to date', 'Pin boarding points on the map', 'Manage commuter accounts', 'Review the activity log'],

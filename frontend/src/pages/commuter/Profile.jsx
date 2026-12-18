@@ -35,7 +35,6 @@ export function ProfileForm() {
 
   return (
     <form className="card stack" onSubmit={submit}>
-      {user.mustChangePassword && <div className="alert alert-info">Your account was reset. Please set a new password.</div>}
       {msg.text && <div className={`alert alert-${msg.type}`}>{msg.text}</div>}
       <div className="form-grid two">
         <div className="field"><label htmlFor="p-first">First name</label><input id="p-first" className="input" value={form.firstName} onChange={set('firstName')} /></div>

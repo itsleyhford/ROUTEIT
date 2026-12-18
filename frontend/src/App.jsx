@@ -7,6 +7,8 @@ import AdminLayout from './components/AdminLayout.jsx';
 import Landing from './pages/Landing.jsx';
 import AuthLayout from './components/AuthLayout.jsx';
 import Login from './pages/commuter/Login.jsx';
+import ChangePassword from './pages/ChangePassword.jsx';
+import OfflineBanner from './components/OfflineBanner.jsx';
 import Register from './pages/commuter/Register.jsx';
 import Home from './pages/commuter/Home.jsx';
 import RouteResults from './pages/commuter/RouteResults.jsx';
@@ -31,6 +33,8 @@ import AdminProfile from './pages/admin/AdminProfile.jsx';
 
 export default function App() {
   return (
+    <>
+    <OfflineBanner />
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />                 {/* Landing page */}
@@ -39,6 +43,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />            {/* 03 */}
         <Route path="/register" element={<Register />} />      {/* 04 */}
         <Route path="/admin/login" element={<AdminLogin />} /> {/* 50 */}
+        <Route path="/change-password" element={<ChangePassword />} /> {/* after an admin reset */}
       </Route>
 
       {/* Commuter: login required before searching */}
@@ -75,5 +80,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

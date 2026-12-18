@@ -24,6 +24,7 @@ router.put('/jeepney-routes/:id/rating', asyncHandler(ratings.save));
 router.get('/saved-routes', asyncHandler(saved.list));
 router.get('/saved-routes/:id', asyncHandler(saved.getOne));
 router.post('/saved-routes', asyncHandler(saved.create));
+router.patch('/saved-routes/:id', asyncHandler(saved.rename));
 router.delete('/saved-routes/:id', asyncHandler(saved.remove));
 
 // Route issue reports + notifications

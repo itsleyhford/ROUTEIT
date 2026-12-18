@@ -25,7 +25,7 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
 
   // Re-check the database so a deactivated account is locked out immediately.
   const [user] = await query(
-    'SELECT id, full_name, email, role, status FROM users WHERE id = ?',
+    'SELECT id, full_name, email, role, status, must_change_password FROM users WHERE id = ?',
     [payload.sub],
   );
   if (!user || user.status !== 'active') throw new HttpError(401, 'This account is not active.');
@@ -33,6 +33,19 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   req.user = user;
   next();
 });
+
+/**
+ * Use after requireAuth. After an admin resets an account, the user must set a new password
+ * before using anything else (only /auth and /profile stay open so they can do that).
+ */
+export const requirePasswordChanged = (req, _res, next) => {
+  if (req.user?.must_change_password) {
+    const err = new HttpError(403, 'Please set a new password first.');
+    err.code = 'PASSWORD_CHANGE_REQUIRED';
+    return next(err);
+  }
+  next();
+};
 
 /** Use after requireAuth. Example: requireRole('admin') */
 export const requireRole = (...roles) => (req, _res, next) => {

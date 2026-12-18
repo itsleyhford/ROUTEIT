@@ -202,6 +202,9 @@ Log in with the demo accounts above. Every item below reads from or writes to My
 | **Data entry #2 + display** | Commuter → Jeepney Codes → a code → **Ratings** (also *Rate* on Route Details); Admin → **Route Ratings** | Commuter gives 1–5 stars and a comment (rating again updates it). Admin sees the average, star breakdown and latest comments per route; Routes list has a Rating column | `route_ratings` (`AVG`, `GROUP BY`, `ON DUPLICATE KEY UPDATE`) |
 | **Activity log filters + CSV** | Admin → Activity Logs | Filter by date range, action and user name/email; **Export CSV** downloads every matching row (opens in Excel) | `activity_logs` + `users` |
 | **Use my location** | Commuter → Home → **◎ Use my location** | Browser location → 5 nearest boarding points (haversine distance) with their jeepney codes → **Start here** fills the starting point. If location is denied or unavailable, a map of all boarding points appears so you can click your start instead | `boarding_points`, `route_stops` |
+| **Commuter data entry + update** | Route Details → **Save this route** (type a name, e.g. "Home to school"); Saved Routes → **Rename** | Name a saved route when saving it, rename or clear the name later | `saved_routes.label` |
+| **Forced password change** | Admin → User Accounts → **Reset account**, then the commuter logs in with the temporary password | The commuter is sent to **Set a new password** and cannot open any other page (the API answers 403 to everything except profile and log out) until they choose a new one | `users.must_change_password` |
+| **No internet banner** | Any page | When the browser goes offline a banner says so; when it comes back it says "Back online" (Ch.1 1.5, prototype 05b) | – |
 | **Route path editor** | Admin → Routes → + Add Route / click a route | Click boarding points on the map in order, drag or ↑ ↓ to reorder, × to remove, Save | `jeepney_routes` + `route_stops` + `activity_logs` in one transaction |
 
 ### How the transaction works
@@ -320,6 +323,7 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 | GET | `/jeepney-routes/:code` | commuter | Route path and stops of one code |
 | GET / POST | `/saved-routes` | commuter | List / save a route |
 | GET / DELETE | `/saved-routes/:id` | commuter | Open / remove a saved route |
+| PATCH | `/saved-routes/:id` | commuter | Rename a saved route (`{ label }`) |
 | GET | `/places/nearest?lat=&lng=` | commuter | 5 closest boarding points with distance and codes |
 | GET | `/places/points` | commuter | All boarding points (fallback map when location is off) |
 | GET | `/jeepney-routes/:id/ratings` | commuter | Average, star breakdown, my rating, latest comments |

@@ -34,10 +34,18 @@ export async function getOne(req, res) {
   res.json({ savedRoute: parse(row) });
 }
 
+/** Optional name like "Home to school": trimmed, max 120 characters, empty = no name. */
+function cleanLabel(value) {
+  const label = String(value ?? '').trim();
+  if (label.length > 120) throw new HttpError(400, 'Please keep the name under 120 characters.');
+  return label || null;
+}
+
 // POST /api/saved-routes   body: { originId, destinationId, option, label? }
 export async function create(req, res) {
   requireFields(req.body, ['originId', 'destinationId', 'option']);
-  const { originId, destinationId, option, label } = req.body;
+  const { originId, destinationId, option } = req.body;
+  const label = cleanLabel(req.body.label);
   if (!option.legs?.length) throw new HttpError(400, 'The route option is missing its legs.');
 
   // Saved route + activity log are written in one transaction (two tables).
@@ -60,4 +68,14 @@ export async function remove(req, res) {
   if (!result.affectedRows) throw new HttpError(404, 'Saved route not found.');
   await logActivity(req, 'SAVED_ROUTE_DELETE', { entityType: 'saved_route', entityId: id });
   res.json({ message: 'Route removed.' });
+}
+
+// PATCH /api/saved-routes/:id   body: { label }  -> rename (or clear the name of) a saved route
+export async function rename(req, res) {
+  const id = toId(req.params.id);
+  const label = cleanLabel(req.body.label);
+  const result = await query('UPDATE saved_routes SET label = ? WHERE id = ? AND user_id = ?', [label, id, req.user.id]);
+  if (!result.affectedRows) throw new HttpError(404, 'Saved route not found.');
+  await logActivity(req, 'SAVED_ROUTE_RENAME', { entityType: 'saved_route', entityId: id, details: label || '(name removed)' });
+  res.json({ message: label ? 'Route renamed.' : 'Name removed.', label });
 }
