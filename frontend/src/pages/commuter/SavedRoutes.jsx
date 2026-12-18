@@ -25,9 +25,9 @@ export default function SavedRoutes() {
   }
 
   return (
-    <>
-      <TopBar title="Saved Routes" />
-      <main className="page stack">
+    <main className="page">
+      <TopBar title="Saved Routes" subtitle={items ? `${items.length} saved route(s)` : null} />
+      <div className="stack">
         {error && <div className="alert alert-error">{error}</div>}
         {items?.length === 0 && (
           <div className="empty-state">
@@ -36,8 +36,9 @@ export default function SavedRoutes() {
             <Link to="/home" className="btn btn-primary">Find a route</Link>
           </div>
         )}
+        <div className="card-grid">
         {items?.map((s) => (
-          <div key={s.id} className="card">
+          <div key={s.id} className="card saved-card">
             <button
               type="button"
               className="card-link"
@@ -54,7 +55,8 @@ export default function SavedRoutes() {
             </div>
           </div>
         ))}
-      </main>
+        </div>
+      </div>
       {toRemove && (
         <ConfirmModal
           title="Remove saved route?"
@@ -65,6 +67,6 @@ export default function SavedRoutes() {
         />
       )}
       <Toast message={toast} onDone={() => setToast('')} />
-    </>
+    </main>
   );
 }

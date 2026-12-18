@@ -5,6 +5,7 @@ import CommuterLayout from './components/CommuterLayout.jsx';
 import AdminLayout from './components/AdminLayout.jsx';
 
 import Landing from './pages/Landing.jsx';
+import AuthLayout from './components/AuthLayout.jsx';
 import Login from './pages/commuter/Login.jsx';
 import Register from './pages/commuter/Register.jsx';
 import Home from './pages/commuter/Home.jsx';
@@ -30,9 +31,12 @@ export default function App() {
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />                 {/* Landing page */}
-      <Route path="/login" element={<Login />} />            {/* 03 */}
-      <Route path="/register" element={<Register />} />      {/* 04 */}
-      <Route path="/admin/login" element={<AdminLogin />} /> {/* 50 */}
+      {/* One shared layout, so switching between these pages only animates the form */}
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<Login />} />            {/* 03 */}
+        <Route path="/register" element={<Register />} />      {/* 04 */}
+        <Route path="/admin/login" element={<AdminLogin />} /> {/* 50 */}
+      </Route>
 
       {/* Commuter: login required before searching */}
       <Route element={<ProtectedRoute role="commuter" />}>

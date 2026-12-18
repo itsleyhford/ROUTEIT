@@ -1,8 +1,6 @@
 // 14 – Profile + 15 – Edit Profile (Account Management), shared by commuter and admin
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import TopBar from '../../components/TopBar.jsx';
-import ConfirmModal from '../../components/ConfirmModal.jsx';
 import { api } from '../../api/client.js';
 import PhoneInput, { toLocalDigits, isValidPhMobile } from '../../components/PhoneInput.jsx';
 import PasswordInput from '../../components/PasswordInput.jsx';
@@ -54,29 +52,25 @@ export function ProfileForm() {
 }
 
 export default function Profile() {
-  const { logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [savedCount, setSavedCount] = useState(null);
-  const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => { api.get('/profile').then((d) => setSavedCount(d.savedCount)).catch(() => {}); }, []);
 
-  async function doLogout() {
-    await logout();
-    navigate('/login', { replace: true });
-  }
-
   return (
-    <>
-      <TopBar title="Profile" />
-      <main className="page stack">
-        {savedCount !== null && <p className="muted" style={{ margin: 0 }}>{savedCount} saved route(s)</p>}
+    <main className="page">
+      <TopBar title="Profile" subtitle="Update your account details and password." />
+      <div className="profile-layout">
+        <aside className="card stack profile-side">
+          <span className="avatar lg">{`${user?.firstName?.[0] || ''}${user?.lastName?.[0] || ''}`.toUpperCase()}</span>
+          <div>
+            <h3 style={{ margin: 0 }}>{user?.fullName}</h3>
+            <div className="caption">{user?.email}</div>
+          </div>
+          {savedCount !== null && <span className="caption">{savedCount} saved route(s)</span>}
+        </aside>
         <ProfileForm />
-        <button type="button" className="btn btn-secondary btn-block" onClick={() => setConfirmLogout(true)}>Log Out</button>
-      </main>
-      {confirmLogout && (
-        <ConfirmModal title="Log out?" message="You will need to log in again to search routes." confirmLabel="Log Out" onConfirm={doLogout} onCancel={() => setConfirmLogout(false)} />
-      )}
-    </>
+      </div>
+    </main>
   );
 }

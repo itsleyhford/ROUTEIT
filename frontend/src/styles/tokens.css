@@ -44,5 +44,5 @@
   --radius-sm: 8px;
   --shadow: 0 2px 8px rgba(20, 23, 28, 0.08);
   --tap: 44px;    /* minimum tap target */
-  --mobile-max: 480px;
+  --content-max: 1200px; /* width of the website content area */
 }

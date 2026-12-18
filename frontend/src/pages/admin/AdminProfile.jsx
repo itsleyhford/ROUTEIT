@@ -16,7 +16,7 @@ export default function AdminProfile() {
         <h1>My Profile</h1><span className="spacer" />
         <button type="button" className="btn btn-secondary" onClick={() => setConfirm(true)}>Log Out</button>
       </div>
-      <div style={{ maxWidth: 560 }}><ProfileForm /></div>
+      <div style={{ maxWidth: 760 }}><ProfileForm /></div>
       {confirm && (
         <ConfirmModal title="Log out?" message="You will return to the admin log in page." confirmLabel="Log Out"
           onConfirm={async () => { await logout(); navigate('/admin/login', { replace: true }); }}

@@ -26,7 +26,7 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page">
+    <>
       <Link to="/" className="logo-plate" aria-label="ROUTE IT home">ROUTE IT</Link>
       <h1>Welcome back</h1>
       <p className="muted">Log in to find your jeepney.</p>
@@ -47,6 +47,6 @@ export default function Login() {
           No account yet? <Link to="/register">Create one</Link>
         </p>
       </form>
-    </div>
+    </>
   );
 }

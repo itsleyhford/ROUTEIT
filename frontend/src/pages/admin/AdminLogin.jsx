@@ -25,7 +25,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="auth-page">
+    <>
       <Link to="/" className="logo-plate" aria-label="ROUTE IT home">ROUTE IT</Link>
       <h1>Administrator log in</h1>
       <p className="muted">Manage routes, boarding points and accounts.</p>
@@ -35,6 +35,6 @@ export default function AdminLogin() {
         <div className="field"><label htmlFor="a-pass">Password</label><input id="a-pass" className="input" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Logging in…' : 'Log In'}</button>
       </form>
-    </div>
+    </>
   );
 }

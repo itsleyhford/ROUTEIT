@@ -16,34 +16,32 @@ export default function CodeDetails() {
   }, [code]);
 
   return (
-    <>
-      <TopBar title={`Jeepney ${code}`} back />
-      <main className="page stack">
-        {error && <div className="alert alert-error">{error}</div>}
-        {!data && !error && <div className="empty-state">Loading…</div>}
-        {data && (
-          <>
-            <div className="row">
-              <CodeBadge code={data.route.code} type={data.route.vehicle_type} size="lg" />
-              <div><h3 style={{ margin: 0 }}>{data.route.name}</h3><span className="caption">{data.route.vehicle_type} jeepney</span></div>
-            </div>
-            {data.route.path_description && <p className="caption">Via {data.route.path_description}</p>}
-            <RouteMap stops={data.stops} />
-            <section className="card">
-              <h3>Stops</h3>
-              <ol className="steps">
-                {data.stops.map((s) => (
-                  <li key={s.id} className={s.is_transfer_point ? 'transfer' : ''}>
-                    <strong>{s.name}</strong>
-                    {s.landmark_hint && <div className="caption">{s.landmark_hint}</div>}
-                    {Boolean(s.is_transfer_point) && <div className="caption">Transfer point</div>}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </>
-        )}
-      </main>
-    </>
+    <main className="page">
+      <TopBar
+        title={data ? data.route.name : `Jeepney ${code}`}
+        back
+        subtitle={data ? `${data.route.vehicle_type} jeepney · ${data.stops.length} stops${data.route.path_description ? ` · via ${data.route.path_description}` : ''}` : null}
+        right={data ? <CodeBadge code={data.route.code} type={data.route.vehicle_type} size="lg" /> : null}
+      />
+      {error && <div className="alert alert-error">{error}</div>}
+      {!data && !error && <div className="empty-state">Loading…</div>}
+      {data && (
+        <div className="split-view wide-map">
+          <div className="sticky-panel"><RouteMap stops={data.stops} tall /></div>
+          <section className="card">
+            <h3>Stops</h3>
+            <ol className="steps">
+              {data.stops.map((s) => (
+                <li key={s.id} className={s.is_transfer_point ? 'transfer' : ''}>
+                  <strong>{s.name}</strong>
+                  {s.landmark_hint && <div className="caption">{s.landmark_hint}</div>}
+                  {Boolean(s.is_transfer_point) && <div className="caption">Transfer point</div>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      )}
+    </main>
   );
 }

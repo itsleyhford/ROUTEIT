@@ -121,15 +121,6 @@ export default function Dashboard() {
         </section>
       </div>
 
-      <section className="card" style={{ marginTop: 24 }}>
-        <h3>Quick actions</h3>
-        <div className="quick-grid">
-          <Link to="/admin/boarding-points" className="quick-link"><b>＋</b>Add a boarding point<small>Data entry</small></Link>
-          <Link to="/admin/routes" className="quick-link"><b>✎</b>Edit or delete routes<small>Update · Delete</small></Link>
-          <Link to="/admin/users" className="quick-link"><b>⇄</b>Manage commuter accounts<small>Transaction</small></Link>
-          <Link to="/admin/activity-logs" className="quick-link"><b>☰</b>Review activity logs<small>Display</small></Link>
-        </div>
-      </section>
     </>
   );
 }

@@ -99,7 +99,6 @@ export default function Landing() {
           </p>
           <div className="hero-cta">
             <Link to={user ? appLink : '/register'} className="btn btn-yellow">{user ? 'Find a route' : 'Get started, it’s free'}</Link>
-            {!user && <Link to="/login" className="btn btn-outline-light">I have an account</Link>}
           </div>
         </div>
         <JeepneyScene />

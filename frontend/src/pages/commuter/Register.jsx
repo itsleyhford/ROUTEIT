@@ -103,7 +103,7 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-page">
+    <>
       <div className="row auth-top">
         {step === 2
           ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep(1)}>← Back</button>
@@ -115,6 +115,7 @@ export default function Register() {
       </div>
       <p className="caption" style={{ margin: '0 0 4px' }}>Step {step} of 2</p>
 
+      <div key={step} className={step === 2 ? 'auth-anim from-right' : 'auth-anim from-left'}>
       {step === 1 ? (
         <>
           <h1>Create your account</h1>
@@ -178,7 +179,8 @@ export default function Register() {
           </form>
         </>
       )}
+      </div>
       {showTerms && <TermsModal onClose={() => setShowTerms(false)} />}
-    </div>
+    </>
   );
 }

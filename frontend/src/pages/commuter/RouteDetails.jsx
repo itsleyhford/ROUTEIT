@@ -28,34 +28,43 @@ export default function RouteDetails() {
   }
 
   return (
-    <>
-      <TopBar title="Route Details" back />
-      <main className="page stack">
-        <div className="row" style={{ flexWrap: 'wrap' }}>
-          {option.legs.map((leg, i) => (
-            <span key={leg.routeId} className="row">
-              {i > 0 && <span aria-hidden="true">→</span>}
-              <CodeBadge code={leg.code} type={leg.vehicleType} size="lg" />
-            </span>
-          ))}
+    <main className="page">
+      <TopBar
+        title="Route Details"
+        back
+        subtitle={`${origin.name} → ${destination.name}`}
+        right={(
+          <button type="button" className="btn btn-secondary" onClick={save} disabled={saved}>
+            {saved ? '★ Saved' : '☆ Save this route'}
+          </button>
+        )}
+      />
+      {error && <div className="alert alert-error">{error}</div>}
+      <div className="split-view wide-map">
+        <div className="sticky-panel">
+          <RouteMap legs={option.legs} tall />
         </div>
-        <p className="muted" style={{ margin: 0 }}>{origin.name} → {destination.name}</p>
-
-        <RouteMap legs={option.legs} />
-
-        <section className="card">
-          <h3>Step-by-step</h3>
-          <ol className="steps">
-            {option.steps.map((s, i) => <li key={i} className={s.type}>{s.text}</li>)}
-          </ol>
-        </section>
-
-        {error && <div className="alert alert-error">{error}</div>}
-        <button type="button" className="btn btn-secondary btn-block" onClick={save} disabled={saved}>
-          {saved ? '★ Saved' : '☆ Save this route'}
-        </button>
-      </main>
+        <div className="stack">
+          <section className="card">
+            <p className="caption" style={{ marginTop: 0 }}>Ride</p>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              {option.legs.map((leg, i) => (
+                <span key={leg.routeId} className="row">
+                  {i > 0 && <span aria-hidden="true">→</span>}
+                  <CodeBadge code={leg.code} type={leg.vehicleType} size="lg" />
+                </span>
+              ))}
+            </div>
+          </section>
+          <section className="card">
+            <h3>Step-by-step</h3>
+            <ol className="steps">
+              {option.steps.map((s, i) => <li key={i} className={s.type}>{s.text}</li>)}
+            </ol>
+          </section>
+        </div>
+      </div>
       <Toast message={toast} onDone={() => setToast('')} />
-    </>
+    </main>
   );
 }

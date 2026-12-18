@@ -9,10 +9,6 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
 import { getRecentSearches, clearRecentSearches } from '../../utils/recentSearches.js';
 
-function initials(user) {
-  return `${user?.firstName?.[0] || ''}${user?.lastName?.[0] || ''}`.toUpperCase();
-}
-
 export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -35,57 +31,43 @@ export default function Home() {
   const openSaved = (s) => navigate('/route', { state: { option: s.option, origin: s.origin, destination: s.destination, savedId: s.id } });
 
   return (
-    <>
-      <header className="home-header">
-        <span className="logo-plate small">ROUTE IT</span>
-        <span className="spacer" />
-        <Link to="/profile" className="avatar" aria-label="Profile">{initials(user)}</Link>
-      </header>
-
-      <main className="page stack home">
-        <div>
-          <p className="caption" style={{ margin: 0 }}>Hi, {user?.firstName}!</p>
-          <h1 style={{ marginBottom: 2 }}>Asa ta padulong?</h1>
-          <p className="muted" style={{ margin: 0 }}>Find your next jeepney ride in Cebu City.</p>
-        </div>
-
-        <form className="card stack" onSubmit={submit}>
+    <main className="page home">
+      <section className="home-hero">
+        <p className="home-hi">Hi, {user?.firstName}!</p>
+        <h1>Asa ta padulong?</h1>
+        <p className="home-lead">Find your next jeepney ride in Cebu City.</p>
+        <form className="search-bar" onSubmit={submit}>
           <PlaceInput label="Starting point" value={origin} onChange={setOrigin} placeholder="e.g. USC TC, Colon, IT Park" />
-          <button type="button" className="btn btn-ghost btn-sm swap-btn" onClick={() => { setOrigin(destination); setDestination(origin); }} aria-label="Swap starting point and destination">⇅ Swap</button>
+          <button type="button" className="swap-btn" onClick={() => { setOrigin(destination); setDestination(origin); }} aria-label="Swap starting point and destination" title="Swap">⇄</button>
           <PlaceInput label="Destination" value={destination} onChange={setDestination} placeholder="e.g. Ayala, SM, Carbon" />
-          <button className="btn btn-primary btn-block" disabled={!origin.trim() || !destination.trim()}>Find routes</button>
+          <button className="btn btn-primary" disabled={!origin.trim() || !destination.trim()}>Find routes</button>
         </form>
-
         {recent.length > 0 && (
-          <section>
-            <div className="section-head"><h3>Recent searches</h3><button type="button" className="link-btn caption" onClick={() => { clearRecentSearches(); setRecent([]); }}>Clear</button></div>
-            <div className="chips">
-              {recent.map((r) => (
-                <button
-                  type="button"
-                  key={`${r.originId}-${r.destinationId}`}
-                  className="chip"
-                  onClick={() => navigate(`/results?${new URLSearchParams({ originId: r.originId, destinationId: r.destinationId })}`)}
-                >
-                  {r.originName} → {r.destinationName}
-                </button>
-              ))}
-            </div>
-          </section>
+          <div className="home-recent">
+            <span className="caption">Recent:</span>
+            {recent.map((r) => (
+              <button
+                type="button"
+                key={`${r.originId}-${r.destinationId}`}
+                className="chip"
+                onClick={() => navigate(`/results?${new URLSearchParams({ originId: r.originId, destinationId: r.destinationId })}`)}
+              >
+                {r.originName} → {r.destinationName}
+              </button>
+            ))}
+            <button type="button" className="link-btn caption" onClick={() => { clearRecentSearches(); setRecent([]); }}>Clear</button>
+          </div>
         )}
+      </section>
 
-        <div className="quick-tiles">
-          <Link to="/codes" className="quick-tile"><CodeBadge code="04L" size="md" /><span>Search by code</span></Link>
-          <Link to="/saved" className="quick-tile"><span className="tile-count">{saved ? saved.length : '–'}</span><span>Saved routes</span></Link>
-        </div>
-
+      <div className="home-grid">
         <section>
-          <div className="section-head"><h3>Your saved routes</h3><Link to="/saved" className="caption">See all</Link></div>
+          <div className="section-head"><h3>Your saved routes{saved?.length ? ` (${saved.length})` : ''}</h3>{saved?.length > 4 && <Link to="/saved" className="caption">See all</Link>}</div>
           {saved?.length === 0 && (
-            <div className="card caption">No saved routes yet. Search a trip and tap <strong>Save this route</strong>.</div>
+            <div className="card caption">No saved routes yet. Search a trip and click <strong>Save this route</strong>.</div>
           )}
-          <div className="stack">
-            {saved?.slice(0, 2).map((s) => (
+          <div className="card-grid">
+            {saved?.slice(0, 4).map((s) => (
               <button type="button" key={s.id} className="card saved-mini" onClick={() => openSaved(s)}>
                 <span className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
                   {s.option.legs.map((l, i) => (
@@ -99,20 +81,22 @@ export default function Home() {
           </div>
         </section>
 
-        {codes.length > 0 && (
-          <section>
-            <div className="section-head"><h3>Common codes</h3><Link to="/codes" className="caption">All codes</Link></div>
-            <div className="code-grid">
-              {codes.map((r) => (
-                <Link key={r.id} to={`/codes/${encodeURIComponent(r.code)}`} className="code-tile">
-                  <CodeBadge code={r.code} type={r.vehicle_type} size="md" />
-                  <span>{r.name}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
-    </>
+        <aside>
+          {codes.length > 0 && (
+            <section className="card">
+              <div className="section-head"><h3>Common codes</h3><Link to="/codes" className="caption">All codes</Link></div>
+              <div className="code-grid">
+                {codes.map((r) => (
+                  <Link key={r.id} to={`/codes/${encodeURIComponent(r.code)}`} className="code-tile">
+                    <CodeBadge code={r.code} type={r.vehicle_type} size="md" />
+                    <span>{r.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+    </main>
   );
 }

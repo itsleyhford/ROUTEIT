@@ -12,7 +12,7 @@ ROUTE IT helps commuters find which jeepney to ride in Cebu City. A commuter typ
 
 | Layer | Technology | Why |
 |---|---|---|
-| Frontend | **React 18 + Vite** | Component-based UI, fast dev server. Mobile-first commuter app, desktop-first admin panel. |
+| Frontend | **React 18 + Vite** | Component-based UI, fast dev server. A full desktop **website** (top navbar, wide layouts) that still stacks neatly on small screens. A native mobile app is future work. |
 | Routing (UI) | React Router 6 | One URL per screen. |
 | Map | Leaflet + OpenStreetMap | Free, no API key, fits the project budget. |
 | Backend | **Node.js + Express** | REST API in JavaScript, same language as the frontend. |
@@ -51,10 +51,10 @@ ROUTEIT/
         ├── App.jsx         ← every page and its URL
         ├── api/client.js   ← the only place that calls the backend
         ├── context/        ← AuthContext (logged-in user)
-        ├── components/     ← reusable UI (CodeBadge, RouteMap, BottomNav, …)
+        ├── components/     ← reusable UI (SiteHeader, AuthLayout, MapBackground, CodeBadge, RouteMap, …)
         ├── pages/
         │   ├── Landing.jsx ← landing page (animated jeepney)
-        │   ├── commuter/   ← mobile screens (Login, Home, Results, …)
+        │   ├── commuter/   ← commuter pages (Login, Home, Results, …)
         │   └── admin/      ← desktop screens (Routes, Boarding Points, …)
         └── styles/         ← design tokens + global CSS
 ```
@@ -231,7 +231,7 @@ The same pattern is used when a commuter saves a route (`saved_routes` + `activi
 
 > The AI Chatbot module from the FDD is **not included** in this version, by the team's decision.
 
-Out of scope (Project Charter): fare computation, real-time vehicle tracking, native mobile app.
+Out of scope (Project Charter): fare computation, real-time vehicle tracking, native mobile app (planned as future work).
 
 ---
 
@@ -325,6 +325,13 @@ From the team's approved Design System v1 (`frontend/src/styles/tokens.css`):
 - Jeepney code badge: traditional = yellow signboard with ink text, modern = navy with white text
 - 8-pt spacing grid, 16 px side margins, 44 px minimum tap targets
 - Page names in code comments match the Figma frame numbers (e.g. `05 – Home`, `51 – Route List`)
+
+### Website layout
+
+- **Commuter pages** use a navy top navbar (Home · Jeepney Codes · Saved Routes · Profile · Log out) and a content area up to 1200 px wide. Results and Route Details show the list and the map side by side; Home has a wide search bar with saved routes and common codes in a grid.
+- **Log In, Register, Admin Log In** share one layout (`AuthLayout`): a red brand panel and the form card, both over an animated city map with jeepneys driving their routes (`MapBackground`, plain SVG). Because the layout stays mounted, switching between Log In and Register (and between the two sign-up steps) only slides and fades the form.
+- **Admin panel** keeps the side navigation; the Dashboard opens after admin log in.
+- Below 1000 px the side-by-side layouts stack; below 760 px the navbar wraps, so the site still works on a phone.
 
 ---
 
