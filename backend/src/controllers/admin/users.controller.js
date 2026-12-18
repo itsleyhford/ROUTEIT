@@ -2,7 +2,8 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { query } from '../../config/db.js';
-import { logActivity } from '../../services/activityLog.js';
+import withTransaction from '../../config/transaction.js';
+import { logActivityTx } from '../../services/activityLog.js';
 import HttpError from '../../utils/httpError.js';
 import { toId } from '../../utils/validate.js';
 
@@ -35,6 +36,16 @@ export async function getOne(req, res) {
   res.json({ user, savedCount, recentActivity });
 }
 
+// ===================================================================
+// TRANSACTION (rubric): an Administrator acts on a Commuter's account.
+// Two actors interact: the admin changes the account, and the commuter is
+// locked out (or let back in) on their very next request.
+// One MySQL transaction touches two tables:
+//   1. UPDATE users          (the commuter's account)
+//   2. INSERT activity_logs  (who did it, to whom, and when)
+// Both are saved together with COMMIT, or neither is saved (ROLLBACK).
+// ===================================================================
+
 // PATCH /api/admin/users/:id/status   body: { status: 'active' | 'deactivated' }
 export async function setStatus(req, res) {
   const id = toId(req.params.id);
@@ -42,9 +53,14 @@ export async function setStatus(req, res) {
   if (!['active', 'deactivated'].includes(status)) throw new HttpError(400, 'Status must be active or deactivated.');
   if (id === req.user.id) throw new HttpError(400, 'You cannot deactivate your own account.');
 
-  const result = await query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
-  if (!result.affectedRows) throw new HttpError(404, 'User not found.');
-  await logActivity(req, status === 'active' ? 'ACCOUNT_REACTIVATE' : 'ACCOUNT_DEACTIVATE', { entityType: 'user', entityId: id });
+  await withTransaction(async (conn) => {
+    const [[target]] = await conn.query('SELECT full_name, email FROM users WHERE id = ? FOR UPDATE', [id]);
+    if (!target) throw new HttpError(404, 'User not found.');
+    await conn.query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
+    await logActivityTx(conn, req, status === 'active' ? 'ACCOUNT_REACTIVATE' : 'ACCOUNT_DEACTIVATE', {
+      entityType: 'user', entityId: id, details: `${target.full_name} (${target.email})`,
+    });
+  });
   res.json({ message: status === 'active' ? 'Account reactivated.' : 'Account deactivated.' });
 }
 
@@ -54,12 +70,15 @@ export async function resetAccount(req, res) {
   const id = toId(req.params.id);
   const temporaryPassword = `Route-${crypto.randomBytes(4).toString('hex')}`;
   const hash = await bcrypt.hash(temporaryPassword, 10);
-  const result = await query(
-    "UPDATE users SET password_hash = ?, must_change_password = TRUE, status = 'active' WHERE id = ?",
-    [hash, id],
-  );
-  if (!result.affectedRows) throw new HttpError(404, 'User not found.');
-  await logActivity(req, 'ACCOUNT_RESET', { entityType: 'user', entityId: id });
+  await withTransaction(async (conn) => {
+    const [[target]] = await conn.query('SELECT full_name, email FROM users WHERE id = ? FOR UPDATE', [id]);
+    if (!target) throw new HttpError(404, 'User not found.');
+    await conn.query(
+      "UPDATE users SET password_hash = ?, must_change_password = TRUE, status = 'active' WHERE id = ?",
+      [hash, id],
+    );
+    await logActivityTx(conn, req, 'ACCOUNT_RESET', { entityType: 'user', entityId: id, details: `${target.full_name} (${target.email})` });
+  });
   // Shown once to the admin, who gives it to the user. It is never stored in plain text.
   res.json({ message: 'Account reset.', temporaryPassword });
 }

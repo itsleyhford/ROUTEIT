@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import CommuterLayout from './components/CommuterLayout.jsx';
 import AdminLayout from './components/AdminLayout.jsx';
 
+import Landing from './pages/Landing.jsx';
 import Login from './pages/commuter/Login.jsx';
 import Register from './pages/commuter/Register.jsx';
 import Home from './pages/commuter/Home.jsx';
@@ -27,6 +28,7 @@ export default function App() {
   return (
     <Routes>
       {/* Public */}
+      <Route path="/" element={<Landing />} />                 {/* Landing page */}
       <Route path="/login" element={<Login />} />            {/* 03 */}
       <Route path="/register" element={<Register />} />      {/* 04 */}
       <Route path="/admin/login" element={<AdminLogin />} /> {/* 50 */}
@@ -34,7 +36,7 @@ export default function App() {
       {/* Commuter: login required before searching */}
       <Route element={<ProtectedRoute role="commuter" />}>
         <Route element={<CommuterLayout />}>
-          <Route path="/" element={<Home />} />                    {/* 05 */}
+          <Route path="/home" element={<Home />} />                {/* 05 */}
           <Route path="/results" element={<RouteResults />} />     {/* 07 */}
           <Route path="/route" element={<RouteDetails />} />       {/* 08 + 09 */}
           <Route path="/codes" element={<CodeSearch />} />         {/* 10 */}

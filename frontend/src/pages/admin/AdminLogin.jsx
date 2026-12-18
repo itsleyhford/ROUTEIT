@@ -1,6 +1,6 @@
 // 50 – Admin Log In
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AdminLogin() {
@@ -26,8 +26,9 @@ export default function AdminLogin() {
 
   return (
     <div className="auth-page">
-      <div className="brand">ROUTE <span>IT</span></div>
-      <h2>Administrator log in</h2>
+      <Link to="/" className="logo-plate" aria-label="ROUTE IT home">ROUTE IT</Link>
+      <h1>Administrator log in</h1>
+      <p className="muted">Manage routes, boarding points and accounts.</p>
       <form className="card stack" onSubmit={submit}>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <div className="field"><label htmlFor="a-email">Email</label><input id="a-email" className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>

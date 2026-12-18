@@ -33,7 +33,7 @@ export default function SavedRoutes() {
           <div className="empty-state">
             <h3>No saved routes yet</h3>
             <p>Save a route from its details page to find it here quickly.</p>
-            <Link to="/" className="btn btn-primary">Find a route</Link>
+            <Link to="/home" className="btn btn-primary">Find a route</Link>
           </div>
         )}
         {items?.map((s) => (

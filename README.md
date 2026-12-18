@@ -25,12 +25,12 @@ ROUTE IT helps commuters find which jeepney to ride in Cebu City. A commuter typ
 
 ```
 ROUTEIT/
-├── package.json            ← root: runs frontend + server together (npm workspaces)
+├── package.json            ← root: runs frontend + backend together (npm workspaces)
 ├── database/
 │   ├── schema.sql          ← all CREATE TABLE statements
 │   └── seed.sql            ← sample Cebu routes, stops, landmarks
 │
-├── server/                 ← BACKEND (Express REST API)
+├── backend/                ← BACKEND (Express REST API)
 │   ├── .env.example        ← copy to .env and set your MySQL password
 │   ├── scripts/initDb.js   ← one-command DB setup (schema + seed + accounts)
 │   └── src/
@@ -53,6 +53,7 @@ ROUTEIT/
         ├── context/        ← AuthContext (logged-in user)
         ├── components/     ← reusable UI (CodeBadge, RouteMap, BottomNav, …)
         ├── pages/
+        │   ├── Landing.jsx ← landing page (animated jeepney)
         │   ├── commuter/   ← mobile screens (Login, Home, Results, …)
         │   └── admin/      ← desktop screens (Routes, Boarding Points, …)
         └── styles/         ← design tokens + global CSS
@@ -93,7 +94,7 @@ git clone https://github.com/itsleyhford/ROUTEIT.git
 cd ROUTEIT
 ```
 
-### 3. Install packages (one command installs frontend and server)
+### 3. Install packages (one command installs frontend and backend)
 
 ```bash
 npm install
@@ -101,11 +102,11 @@ npm install
 
 ### 4. Configure the database connection
 
-Copy `server/.env.example` to `server/.env`, then open it and set your MySQL password:
+Copy `backend/.env.example` to `backend/.env`, then open it and set your MySQL password:
 
 ```bash
-copy server\.env.example server\.env      # Windows (Command Prompt)
-cp server/.env.example server/.env        # macOS / Linux / Git Bash
+copy backend\.env.example backend\.env      # Windows (Command Prompt)
+cp backend/.env.example backend/.env        # macOS / Linux / Git Bash
 ```
 
 ```env
@@ -135,7 +136,8 @@ This creates the `routeit` database, all tables, sample routes, and two accounts
 npm run dev
 ```
 
-- Commuter app: http://localhost:5173 (best viewed in the browser's phone view, F12 → device toolbar)
+- Landing page: http://localhost:5173
+- Commuter app: http://localhost:5173/login (best viewed in the browser's phone view, F12 → device toolbar)
 - Admin panel: http://localhost:5173/admin/login
 - API health check: http://localhost:5000/api/health
 
@@ -144,7 +146,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Runs backend (port 5000) and frontend (port 5173) together |
-| `npm run dev:server` / `npm run dev:frontend` | Runs only one side |
+| `npm run dev:backend` / `npm run dev:frontend` | Runs only one side |
 | `npm run db:init` | Rebuilds the database with sample data |
 | `npm run build` | Builds the frontend for deployment (`frontend/dist`) |
 
@@ -152,10 +154,44 @@ npm run dev
 
 | Problem | Fix |
 |---|---|
-| `Could not connect to MySQL` | MySQL isn't running (start it in XAMPP), or `DB_PASSWORD` in `server/.env` is wrong. |
+| `Could not connect to MySQL` | MySQL isn't running (start it in XAMPP), or `DB_PASSWORD` in `backend/.env` is wrong. |
 | `ER_NOT_SUPPORTED_AUTH_MODE` | Your MySQL user uses an old auth plugin. In MySQL Workbench run: `ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'yourpassword';` |
-| Port 5000 or 5173 is already in use | Change `PORT` in `server/.env` (and the proxy in `frontend/vite.config.js`). |
+| Port 5000 or 5173 is already in use | Change `PORT` in `backend/.env` (and the proxy in `frontend/vite.config.js`). |
 | Map is grey | The map needs internet to load OpenStreetMap tiles. |
+
+---
+
+## Final project rubric: where each requirement is
+
+Log in with the demo accounts above. Every item below reads from or writes to MySQL.
+
+| Rubric item | Screen (URL) | What to show the panel | Tables |
+|---|---|---|---|
+| **Landing page** | `/` | Animated jeepney scene, features, Log In / Register buttons | – |
+| **Registration** | Register (`/register`) | Fill in name, email, password → account is created | `users`, `activity_logs` |
+| **Login** | Log In (`/login`), Admin Log In (`/admin/login`) | Wrong password shows an error; correct one opens the app | `users`, `activity_logs` |
+| **Data entry** (text fields → MySQL) | Admin → Boarding Points → **+ Add Boarding Point** | Type name, landmark hint, street, barangay, click the map → Save | `boarding_points` |
+| **Display** (MySQL → UI) | Admin → Routes / Boarding Points; Commuter → Jeepney Codes, Route Results | Lists and search results come from the database | all |
+| **Update** | Admin → Boarding Points → click a row → edit → Save (also Edit Route) | Change the landmark hint, save, the table refreshes | `boarding_points` |
+| **Delete** | Admin → Routes → **Delete** (also Saved Routes → Remove) | Confirmation dialog, then the row is gone | `jeepney_routes` (+ its `route_stops` via ON DELETE CASCADE) |
+| **Transaction** (2 actors) | Admin → User Accounts → select a commuter → **Deactivate / Reactivate / Reset account** | The **Administrator** changes the **Commuter's** account. The commuter is locked out on their next request (try it in a second browser). | `users` + `activity_logs` in one transaction |
+
+### How the transaction works
+
+File: `backend/src/controllers/admin/users.controller.js` (helper: `backend/src/config/transaction.js`)
+
+```
+START TRANSACTION
+  SELECT ... FROM users WHERE id = ? FOR UPDATE   -- lock the commuter's row
+  UPDATE users SET status = 'deactivated' ...     -- change the account
+  INSERT INTO activity_logs (...)                 -- record who did it, to whom, when
+COMMIT                                            -- both saved together
+-- if anything fails: ROLLBACK, nothing is saved
+```
+
+The same pattern is used when a commuter saves a route (`saved_routes` + `activity_logs`) and when an admin adds or edits a route (`jeepney_routes` + `route_stops` + `activity_logs`). For example, adding a route with a code that already exists fails, so none of its stops are saved either.
+
+**Demo script for the transaction:** open the commuter app in a normal window (logged in as Juan) and the admin panel in a private window. Deactivate Juan → in Juan's window, tap any tab → he is logged out. Then open Admin → Activity Logs to show the `ACCOUNT_DEACTIVATE` record written in the same transaction.
 
 ---
 
@@ -204,7 +240,7 @@ landmarks >── boarding_points                            ← "Ayala" → Aya
 
 ## How route search works (Chapter 2.4, Graph Theory)
 
-File: `server/src/services/routeFinder.js`
+File: `backend/src/services/routeFinder.js`
 
 1. **Build a graph** from the database. Each **boarding point is a node**. Each pair of consecutive stops on a jeepney route is an **edge** labeled with the route code. The edge **weight** is the distance in km (haversine formula).
 2. **Run Dijkstra's algorithm** from the origin to the destination. The search state is *(current point, current jeepney)*.
@@ -251,7 +287,7 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 - All SQL uses **parameterized queries** (`?` placeholders) to prevent SQL injection.
 - Every admin endpoint checks the **role** on the server, not only in the UI.
 - A deactivated account is blocked on its next request, even if it still has a token.
-- `server/.env` holds secrets and is ignored by Git.
+- `backend/.env` holds secrets and is ignored by Git.
 
 ---
 

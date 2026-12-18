@@ -138,8 +138,18 @@ a { color: var(--navy-800); }
 .map-box { height: 260px; border-radius: var(--radius); overflow: hidden; }
 .map-box.tall { height: 420px; }
 
+/* ---------- Logo plate (yellow signboard, as in the prototype splash) ---------- */
+.logo-plate {
+  display: inline-block; background: var(--yellow-400); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 8px; padding: 2px 12px;
+  font-weight: 800; font-size: 20px; letter-spacing: 1px; text-decoration: none;
+}
+.logo-plate.small { font-size: 14px; padding: 0 8px; border-width: 2px; }
+
 /* ---------- Auth screens ---------- */
-.auth-page { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: var(--sp-5) var(--sp-4); max-width: var(--mobile-max); margin: 0 auto; }
+.auth-page { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-start; padding: var(--sp-7) var(--sp-4) var(--sp-5); background: var(--white); max-width: var(--mobile-max); margin: 0 auto; }
+.auth-page .logo-plate { align-self: flex-start; margin-bottom: var(--sp-5); font-size: 14px; padding: 0 8px; border-width: 2px; }
+.auth-page h1 { margin-bottom: var(--sp-1); }
 .brand { font-weight: 800; font-size: var(--fs-h1); color: var(--red-600); letter-spacing: 1px; }
 .brand span { color: var(--navy-800); }
 

@@ -19,7 +19,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register(form.fullName, form.email, form.password);
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -29,8 +29,9 @@ export default function Register() {
 
   return (
     <div className="auth-page">
-      <div className="brand">ROUTE <span>IT</span></div>
-      <h2>Create your account</h2>
+      <Link to="/" className="logo-plate" aria-label="ROUTE IT home">ROUTE IT</Link>
+      <h1>Welcome to Route IT</h1>
+      <p className="muted">Sign up to find your jeepney.</p>
       <form className="stack" onSubmit={submit} noValidate>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <div className="field"><label htmlFor="fullName">Full name</label><input id="fullName" className="input" value={form.fullName} onChange={set('fullName')} /></div>
@@ -38,7 +39,7 @@ export default function Register() {
         <div className="field"><label htmlFor="password">Password (8+ characters)</label><input id="password" className="input" type="password" value={form.password} onChange={set('password')} /></div>
         <div className="field"><label htmlFor="confirm">Confirm password</label><input id="confirm" className="input" type="password" value={form.confirm} onChange={set('confirm')} /></div>
         <button className="btn btn-primary btn-block" disabled={busy || !form.fullName || !form.email || !form.password}>
-          {busy ? 'Creating account…' : 'Register'}
+          {busy ? 'Creating account…' : 'Sign up'}
         </button>
         <p className="caption" style={{ textAlign: 'center' }}>Already have an account? <Link to="/login">Log in</Link></p>
       </form>

@@ -75,6 +75,10 @@ export default function Users() {
                 : <button type="button" className="btn btn-primary" onClick={() => setConfirm({ kind: 'reactivate' })}>Reactivate</button>}
               <button type="button" className="btn btn-secondary" onClick={() => setConfirm({ kind: 'reset' })}>Reset account</button>
             </div>
+            <p className="caption" style={{ margin: 0 }}>
+              Deactivate, reactivate and reset each run as one MySQL transaction: the account in <code>users</code> and the
+              record in <code>activity_logs</code> are saved together, or not at all.
+            </p>
             <h3>Recent activity</h3>
             {selected.recentActivity.length === 0 ? <p className="caption">No activity yet.</p> : (
               <ul style={{ margin: 0, paddingLeft: 20 }}>

@@ -1,6 +1,7 @@
 // Saved Routes Management (commuter): save, view, open, remove.
 import { query } from '../config/db.js';
-import { logActivity } from '../services/activityLog.js';
+import withTransaction from '../config/transaction.js';
+import { logActivity, logActivityTx } from '../services/activityLog.js';
 import HttpError from '../utils/httpError.js';
 import { requireFields, toId } from '../utils/validate.js';
 
@@ -39,13 +40,17 @@ export async function create(req, res) {
   const { originId, destinationId, option, label } = req.body;
   if (!option.legs?.length) throw new HttpError(400, 'The route option is missing its legs.');
 
-  const result = await query(
-    `INSERT INTO saved_routes (user_id, label, origin_point_id, destination_point_id, route_codes, option_json)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [req.user.id, label || null, toId(originId, 'originId'), toId(destinationId, 'destinationId'), option.routeCodes, JSON.stringify(option)],
-  );
-  await logActivity(req, 'SAVED_ROUTE_CREATE', { entityType: 'saved_route', entityId: result.insertId, details: option.routeCodes });
-  res.status(201).json({ id: result.insertId, message: 'Route saved.' });
+  // Saved route + activity log are written in one transaction (two tables).
+  const insertId = await withTransaction(async (conn) => {
+    const [result] = await conn.query(
+      `INSERT INTO saved_routes (user_id, label, origin_point_id, destination_point_id, route_codes, option_json)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [req.user.id, label || null, toId(originId, 'originId'), toId(destinationId, 'destinationId'), option.routeCodes, JSON.stringify(option)],
+    );
+    await logActivityTx(conn, req, 'SAVED_ROUTE_CREATE', { entityType: 'saved_route', entityId: result.insertId, details: option.routeCodes });
+    return result.insertId;
+  });
+  res.status(201).json({ id: insertId, message: 'Route saved.' });
 }
 
 // DELETE /api/saved-routes/:id   (the frontend shows a confirmation first)

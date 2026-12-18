@@ -7,7 +7,7 @@
 -- 2024–2028) during the route data survey before the final defense.
 --
 -- User accounts are NOT here. They are created by
--- server/scripts/initDb.js so the passwords are bcrypt-hashed.
+-- backend/scripts/initDb.js so the passwords are bcrypt-hashed.
 -- =============================================================
 
 USE routeit;

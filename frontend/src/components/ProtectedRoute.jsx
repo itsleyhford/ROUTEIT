@@ -8,6 +8,6 @@ export default function ProtectedRoute({ role, redirectTo = '/login' }) {
 
   if (loading) return <div className="empty-state">Loading…</div>;
   if (!user) return <Navigate to={redirectTo} replace state={{ from: location }} />;
-  if (role && user.role !== role) return <Navigate to={user.role === 'admin' ? '/admin' : '/'} replace />;
+  if (role && user.role !== role) return <Navigate to={user.role === 'admin' ? '/admin' : '/home'} replace />;
   return <Outlet />;
 }

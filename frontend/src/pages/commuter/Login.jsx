@@ -17,7 +17,7 @@ export default function Login() {
     setBusy(true);
     try {
       const user = await login(form.email, form.password, 'commuter');
-      navigate(user.role === 'admin' ? '/admin' : location.state?.from?.pathname || '/', { replace: true });
+      navigate(user.role === 'admin' ? '/admin' : location.state?.from?.pathname || '/home', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -27,8 +27,9 @@ export default function Login() {
 
   return (
     <div className="auth-page">
-      <div className="brand">ROUTE <span>IT</span></div>
-      <p className="muted">Find the right jeepney anywhere in Cebu City.</p>
+      <Link to="/" className="logo-plate" aria-label="ROUTE IT home">ROUTE IT</Link>
+      <h1>Welcome back</h1>
+      <p className="muted">Log in to find your jeepney.</p>
       <form className="stack" onSubmit={submit} noValidate>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <div className="field">
@@ -43,7 +44,7 @@ export default function Login() {
           {busy ? 'Logging in…' : 'Log In'}
         </button>
         <p className="caption" style={{ textAlign: 'center' }}>
-          No account yet? <Link to="/register">Register</Link>
+          No account yet? <Link to="/register">Create one</Link>
         </p>
       </form>
     </div>

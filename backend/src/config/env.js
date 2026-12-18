@@ -1,4 +1,4 @@
-// Loads environment variables from server/.env once, and exposes them
+// Loads environment variables from backend/.env once, and exposes them
 // as one typed object so the rest of the code never reads process.env directly.
 import dotenv from 'dotenv';
 

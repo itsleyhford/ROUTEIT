@@ -13,7 +13,7 @@ export default function RouteDetails() {
   const [saved, setSaved] = useState(Boolean(state?.savedId));
   const [error, setError] = useState('');
 
-  if (!state?.option) return <Navigate to="/" replace />;
+  if (!state?.option) return <Navigate to="/home" replace />;
   const { option, origin, destination } = state;
 
   async function save() {

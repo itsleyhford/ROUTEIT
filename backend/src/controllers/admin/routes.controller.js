@@ -1,7 +1,8 @@
 // Route Data Management: jeepney routes (admin).
 // Add a route by entering the jeepney code, route path and stops; update; delete.
-import pool, { query } from '../../config/db.js';
-import { logActivity } from '../../services/activityLog.js';
+import { query } from '../../config/db.js';
+import withTransaction from '../../config/transaction.js';
+import { logActivity, logActivityTx } from '../../services/activityLog.js';
 import HttpError from '../../utils/httpError.js';
 import { requireFields, toId } from '../../utils/validate.js';
 
@@ -58,51 +59,36 @@ async function saveStops(conn, routeId, stopIds) {
 }
 
 // POST /api/admin/routes
+// Transaction across 3 tables: jeepney_routes + route_stops + activity_logs.
 export async function create(req, res) {
   const data = readBody(req.body);
-  const conn = await pool.getConnection();
-  try {
-    // A transaction makes the route and its stops save together, or not at all.
-    await conn.beginTransaction();
+  const id = await withTransaction(async (conn) => {
     const [result] = await conn.query(
       `INSERT INTO jeepney_routes (code, name, vehicle_type, path_description, is_active, created_by)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [data.code, data.name, data.vehicleType, data.pathDescription, data.isActive, req.user.id],
     );
     await saveStops(conn, result.insertId, data.stopIds);
-    await conn.commit();
-    await logActivity(req, 'ROUTE_CREATE', { entityType: 'route', entityId: result.insertId, details: data.code });
-    res.status(201).json({ id: result.insertId, message: `Route ${data.code} added.` });
-  } catch (err) {
-    await conn.rollback();
-    throw err;
-  } finally {
-    conn.release();
-  }
+    await logActivityTx(conn, req, 'ROUTE_CREATE', { entityType: 'route', entityId: result.insertId, details: data.code });
+    return result.insertId;
+  });
+  res.status(201).json({ id, message: `Route ${data.code} added.` });
 }
 
 // PUT /api/admin/routes/:id
 export async function update(req, res) {
   const id = toId(req.params.id);
   const data = readBody(req.body);
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
+  await withTransaction(async (conn) => {
     const [result] = await conn.query(
       `UPDATE jeepney_routes SET code = ?, name = ?, vehicle_type = ?, path_description = ?, is_active = ? WHERE id = ?`,
       [data.code, data.name, data.vehicleType, data.pathDescription, data.isActive, id],
     );
     if (!result.affectedRows) throw new HttpError(404, 'Route not found.');
     await saveStops(conn, id, data.stopIds);
-    await conn.commit();
-    await logActivity(req, 'ROUTE_UPDATE', { entityType: 'route', entityId: id, details: data.code });
-    res.json({ message: `Route ${data.code} updated.` });
-  } catch (err) {
-    await conn.rollback();
-    throw err;
-  } finally {
-    conn.release();
-  }
+    await logActivityTx(conn, req, 'ROUTE_UPDATE', { entityType: 'route', entityId: id, details: data.code });
+  });
+  res.json({ message: `Route ${data.code} updated.` });
 }
 
 // DELETE /api/admin/routes/:id

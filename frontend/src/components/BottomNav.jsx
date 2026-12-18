@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 // One bottom navigation used on every commuter screen. Tabs always link the same way.
 const TABS = [
-  { to: '/', label: 'Home', icon: '⌂', end: true },
+  { to: '/home', label: 'Home', icon: '⌂', end: true },
   { to: '/codes', label: 'Codes', icon: '#' },
   { to: '/saved', label: 'Saved', icon: '★' },
   { to: '/profile', label: 'Profile', icon: '☺' },

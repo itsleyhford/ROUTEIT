@@ -9,7 +9,7 @@ async function start() {
     console.log(`[db] Connected to MySQL database "${env.db.database}"`);
   } catch (err) {
     console.error(`[db] Could not connect to MySQL: ${err.message}`);
-    console.error('[db] Is MySQL running, and are the DB_* values in server/.env correct?');
+    console.error('[db] Is MySQL running, and are the DB_* values in backend/.env correct?');
     process.exit(1);
   }
 

@@ -5,15 +5,15 @@
   "description": "ROUTE IT: A Web-Based Jeepney Route Identification and Navigation System for Improving Commuters' Mobility in Cebu City",
   "workspaces": [
     "frontend",
-    "server"
+    "backend"
   ],
   "scripts": {
-    "dev": "concurrently -n api,web -c red,blue \"npm run dev -w server\" \"npm run dev -w frontend\"",
-    "dev:server": "npm run dev -w server",
+    "dev": "concurrently -n api,web -c red,blue \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend",
-    "db:init": "npm run db:init -w server",
+    "db:init": "npm run db:init -w backend",
     "build": "npm run build -w frontend",
-    "start": "npm run start -w server"
+    "start": "npm run start -w backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
