@@ -33,8 +33,8 @@ export default function Login() {
       <form className="stack" onSubmit={submit} noValidate>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" className="input" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <label htmlFor="email">Email or mobile number</label>
+          <input id="email" className="input" type="text" inputMode="email" autoComplete="username" placeholder="juan@email.com or 0917 123 4567" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>

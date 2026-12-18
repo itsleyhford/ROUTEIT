@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { query } from '../config/db.js';
 import { logActivity } from '../services/activityLog.js';
 import HttpError from '../utils/httpError.js';
-import { isEmail, checkPassword } from '../utils/validate.js';
+import { isEmail, checkPassword, normalizePhMobile, cleanName } from '../utils/validate.js';
 import { publicUser } from './auth.controller.js';
 
 // GET /api/profile
@@ -13,15 +13,20 @@ export async function getProfile(req, res) {
   res.json({ user: { ...publicUser(user), createdAt: user.created_at }, savedCount });
 }
 
-// PUT /api/profile   body: { fullName?, email?, currentPassword?, newPassword? }
+// PUT /api/profile   body: { firstName?, lastName?, mobile?, email?, currentPassword?, newPassword? }
 export async function updateProfile(req, res) {
-  const { fullName, email, currentPassword, newPassword } = req.body;
+  const { firstName, lastName, mobile, email, currentPassword, newPassword } = req.body;
   const [user] = await query('SELECT * FROM users WHERE id = ?', [req.user.id]);
 
   const updates = {};
-  if (fullName !== undefined) {
-    if (!String(fullName).trim()) throw new HttpError(400, 'Name cannot be empty.');
-    updates.full_name = String(fullName).trim();
+  if (firstName !== undefined) updates.first_name = cleanName(firstName, 'First name');
+  if (lastName !== undefined) updates.last_name = cleanName(lastName, 'Last name');
+  if (mobile !== undefined) {
+    if (String(mobile).trim() === '' && user.role === 'admin') updates.mobile = null;
+    else {
+      updates.mobile = normalizePhMobile(mobile);
+      if (!updates.mobile) throw new HttpError(400, 'Enter a valid PH mobile number, e.g. 0917 123 4567.');
+    }
   }
   if (email !== undefined) {
     if (!isEmail(email)) throw new HttpError(400, 'Please enter a valid email address.');

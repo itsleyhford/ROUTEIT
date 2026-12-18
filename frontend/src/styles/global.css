@@ -191,3 +191,27 @@ a { color: var(--navy-800); }
   .admin-main { padding: var(--sp-4); }
   .split, .form-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Sign-up extras ---------- */
+.input.invalid, .input-group.invalid { border-color: var(--error); }
+.input-group { display: flex; align-items: stretch; border: 1.5px solid var(--grey-200); border-radius: var(--radius-sm); background: var(--white); overflow: hidden; }
+.input-group:focus-within { border-color: var(--navy-800); box-shadow: 0 0 0 3px var(--navy-tint); }
+.input-group .input { border: 0; box-shadow: none; border-radius: 0; flex: 1; min-width: 0; }
+.input-group .input:focus { box-shadow: none; }
+.input-prefix { display: flex; align-items: center; padding: 0 var(--sp-3); background: var(--grey-100); border-right: 1.5px solid var(--grey-200); font-weight: 600; white-space: nowrap; }
+.input-addon-btn { border: 0; background: transparent; color: var(--navy-800); font: 600 var(--fs-caption) var(--font); padding: 0 var(--sp-3); cursor: pointer; min-width: var(--tap); }
+.form-grid.two { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+@media (max-width: 900px) { .auth-page .form-grid.two { grid-template-columns: 1fr 1fr; } }
+.stepper { display: flex; gap: 6px; margin: var(--sp-2) 0 var(--sp-2); }
+.stepper span { flex: 1; height: 4px; border-radius: 2px; background: var(--grey-200); }
+.stepper span.on { background: var(--red-600); }
+.auth-top { min-height: 44px; margin-bottom: var(--sp-3); }
+.auth-top .logo-plate { margin-bottom: 0; }
+.pw-rules { list-style: none; margin: var(--sp-1) 0 0; padding: 0; font-size: var(--fs-caption); color: var(--grey-700); }
+.pw-rules li.ok { color: var(--success); }
+.check-row { display: flex; gap: var(--sp-2); align-items: flex-start; font-size: var(--fs-caption); }
+.check-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--red-600); flex-shrink: 0; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--navy-800); text-decoration: underline; font: inherit; cursor: pointer; }
+.terms-body p { margin-bottom: var(--sp-2); }
+.detail-list { display: grid; grid-template-columns: 130px 1fr; gap: 6px var(--sp-3); margin: 0; }
+.detail-list dd { margin: 0; color: var(--ink); }

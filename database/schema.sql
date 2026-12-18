@@ -3,8 +3,13 @@
 -- A Web-Based Jeepney Route Identification and Navigation System
 -- for Improving Commuters' Mobility in Cebu City
 --
--- Run with:  npm run db:init      (from the project root)
---   or:      mysql -u root -p < database/schema.sql
+-- How to run (pick one):
+--   MySQL Workbench: File > Open SQL Script > schema.sql, then
+--                    Query > Execute All (lightning-bolt icon).
+--                    Then do the same with seed.sql.
+--   Terminal:        npm run db:init   (runs schema.sql + seed.sql)
+--
+-- WARNING: this drops and recreates the tables (all data is erased).
 --
 -- Each table below maps to a module in the Functional
 -- Decomposition Diagram (Figure 3.1 to 3.3).
@@ -32,12 +37,17 @@ DROP TABLE IF EXISTS users;
 -- -------------------------------------------------------------
 CREATE TABLE users (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  full_name      VARCHAR(120)  NOT NULL,
+  first_name     VARCHAR(60)   NOT NULL,
+  last_name      VARCHAR(60)   NOT NULL,
+  -- Built automatically from first + last name, so queries can still use full_name.
+  full_name      VARCHAR(121)  GENERATED ALWAYS AS (CONCAT(first_name, ' ', last_name)) STORED,
+  mobile         VARCHAR(13)   NULL UNIQUE,         -- PH mobile in +639XXXXXXXXX format
   email          VARCHAR(160)  NOT NULL UNIQUE,
   password_hash  VARCHAR(255)  NOT NULL,           -- bcrypt hash, never plain text
   role           ENUM('commuter','admin') NOT NULL DEFAULT 'commuter',
   status         ENUM('active','deactivated') NOT NULL DEFAULT 'active',
   must_change_password BOOLEAN NOT NULL DEFAULT FALSE, -- set when an admin resets the account
+  terms_accepted_at DATETIME NULL,                  -- when the user agreed to the Terms & Privacy Policy
   last_login_at  DATETIME NULL,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

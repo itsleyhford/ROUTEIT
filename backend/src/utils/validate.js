@@ -13,9 +13,29 @@ export function isEmail(value) {
 }
 
 export function checkPassword(password) {
-  if (String(password).length < 8) {
-    throw new HttpError(400, 'Password must be at least 8 characters.');
+  const p = String(password);
+  if (p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) {
+    throw new HttpError(400, 'Password must be at least 8 characters with at least one letter and one number.');
   }
+}
+
+/**
+ * Philippine mobile number -> "+639XXXXXXXXX", or null if invalid.
+ * Accepts 09171234567, 9171234567, 639171234567, +63 917 123 4567.
+ */
+export function normalizePhMobile(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  let local = digits;
+  if (local.startsWith('63')) local = local.slice(2);
+  else if (local.startsWith('0')) local = local.slice(1);
+  return /^9\d{9}$/.test(local) ? `+63${local}` : null;
+}
+
+export function cleanName(value, label) {
+  const name = String(value || '').trim().replace(/\s+/g, ' ');
+  if (!name) throw new HttpError(400, `${label} is required.`);
+  if (name.length > 60 || !/^[\p{L} .'-]+$/u.test(name)) throw new HttpError(400, `${label} can only have letters, spaces, dots, apostrophes and hyphens.`);
+  return name;
 }
 
 export function toId(value, name = 'id') {

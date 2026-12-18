@@ -7,7 +7,7 @@ import { logActivityTx } from '../../services/activityLog.js';
 import HttpError from '../../utils/httpError.js';
 import { toId } from '../../utils/validate.js';
 
-const COLUMNS = 'id, full_name, email, role, status, last_login_at, created_at';
+const COLUMNS = 'id, first_name, last_name, full_name, mobile, email, role, status, last_login_at, terms_accepted_at, created_at';
 
 // GET /api/admin/users?q=&status=&role=
 export async function list(req, res) {
@@ -16,9 +16,9 @@ export async function list(req, res) {
   const role = ['commuter', 'admin'].includes(req.query.role) ? req.query.role : '';
   const users = await query(
     `SELECT ${COLUMNS} FROM users
-      WHERE (? = '' OR full_name LIKE ? OR email LIKE ?) AND (? = '' OR status = ?) AND (? = '' OR role = ?)
+      WHERE (? = '' OR full_name LIKE ? OR email LIKE ? OR mobile LIKE ?) AND (? = '' OR status = ?) AND (? = '' OR role = ?)
       ORDER BY created_at DESC`,
-    [q, `%${q}%`, `%${q}%`, status, status, role, role],
+    [q, `%${q}%`, `%${q}%`, `%${q.replace(/^0/, '')}%`, status, status, role, role],
   );
   res.json({ users });
 }

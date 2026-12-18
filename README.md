@@ -16,7 +16,7 @@ ROUTE IT helps commuters find which jeepney to ride in Cebu City. A commuter typ
 | Routing (UI) | React Router 6 | One URL per screen. |
 | Map | Leaflet + OpenStreetMap | Free, no API key, fits the project budget. |
 | Backend | **Node.js + Express** | REST API in JavaScript, same language as the frontend. |
-| Database | **MySQL 8** (or MariaDB / XAMPP) | Relational database, as described in Chapter 2 ("administrator-managed relational database"). |
+| Database | **MySQL 8** (managed with MySQL Workbench) | Relational database, as described in Chapter 2 ("administrator-managed relational database"). |
 | Auth | JWT + bcrypt | Stateless login tokens; passwords are stored as bcrypt hashes, never plain text. |
 
 ---
@@ -74,10 +74,10 @@ React page ← JSON response ←────────────────
 ### 1. Install the requirements
 
 - **Node.js 18.18 or newer** (LTS): https://nodejs.org
-- **MySQL**, any one of:
-  - **XAMPP** (easiest): start **MySQL** in the XAMPP Control Panel. User is `root`, password is empty.
-  - MySQL Community Server + MySQL Workbench.
+- **MySQL Server 8** and **MySQL Workbench** (MySQL Installer for Windows installs both). Remember the `root` password you set during installation.
 - **Git**
+
+Make sure the MySQL server is running: in Workbench, open your **Local instance** connection. If it connects, the server is running. (If not: Windows search → **Services** → **MySQL80** → Start.)
 
 ### 2. Get the code
 
@@ -102,33 +102,51 @@ npm install
 
 ### 4. Configure the database connection
 
-Copy `backend/.env.example` to `backend/.env`, then open it and set your MySQL password:
+Copy `backend/.env.example` to `backend/.env`:
 
 ```bash
 copy backend\.env.example backend\.env      # Windows (Command Prompt)
-cp backend/.env.example backend/.env        # macOS / Linux / Git Bash
+cp backend/.env.example backend/.env        # Git Bash
 ```
 
+Open `backend/.env` and put the **same user and password you use to open your Local instance in MySQL Workbench**:
+
 ```env
+DB_HOST=localhost
+DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=          ← leave empty for XAMPP, or type your MySQL password
+DB_PASSWORD=your-mysql-root-password
 JWT_SECRET=any-long-random-text
 ```
 
 ### 5. Create the database and sample data
 
+Pick **one** of these. Both give the same result.
+
+**Option A: MySQL Workbench**
+1. Open your **Local instance** connection.
+2. **File → Open SQL Script…** → choose `database/schema.sql` → click the **lightning bolt** (Execute All, `Ctrl+Shift+Enter`).
+3. **File → Open SQL Script…** → choose `database/seed.sql` → click the **lightning bolt** again.
+4. In the **Schemas** panel, click the refresh icon. You should see the `routeit` database with 8 tables.
+
+Order matters: `schema.sql` first (it creates the database and tables), then `seed.sql` (sample data and demo accounts). Both files start with `USE routeit;`, so you don't need to pick a default schema.
+
+**Option B: one command** (uses the password in `backend/.env`)
+
 ```bash
 npm run db:init
 ```
 
-This creates the `routeit` database, all tables, sample routes, and two accounts:
+Either way you get the `routeit` database, sample Cebu routes, and two demo accounts:
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@routeit.local` | `Admin@123` |
-| Commuter | `juan@routeit.local` | `Commuter@123` |
+| Commuter | `juan@routeit.local` or mobile `0917 123 4567` | `Commuter@123` |
 
-> ⚠️ `db:init` **deletes and recreates** all tables. Run it again whenever you want a clean demo database.
+> ⚠️ Running `schema.sql` (or `db:init`) **deletes and recreates** all tables. Run it again after pulling changes to `database/schema.sql`, or whenever you want a clean demo database.
+
+**Viewing the data in Workbench:** right-click a table (e.g. `users`) → **Select Rows – Limit 1000**. This is a good way to show the panel that registering, saving a route, or deactivating an account really changes the MySQL tables.
 
 ### 6. Run the app
 
@@ -154,8 +172,10 @@ npm run dev
 
 | Problem | Fix |
 |---|---|
-| `Could not connect to MySQL` | MySQL isn't running (start it in XAMPP), or `DB_PASSWORD` in `backend/.env` is wrong. |
-| `ER_NOT_SUPPORTED_AUTH_MODE` | Your MySQL user uses an old auth plugin. In MySQL Workbench run: `ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'yourpassword';` |
+| `Could not connect to MySQL` / `ECONNREFUSED` | The MySQL80 service isn't running (Windows **Services** → MySQL80 → Start). |
+| `Access denied for user 'root'@'localhost'` | `DB_PASSWORD` in `backend/.env` doesn't match your Workbench password. |
+| `Unknown database 'routeit'` | Run `database/schema.sql` first (step 5). |
+| Can't log in with the demo accounts | Run `database/seed.sql` (step 5). |
 | Port 5000 or 5173 is already in use | Change `PORT` in `backend/.env` (and the proxy in `frontend/vite.config.js`). |
 | Map is grey | The map needs internet to load OpenStreetMap tiles. |
 
@@ -168,8 +188,8 @@ Log in with the demo accounts above. Every item below reads from or writes to My
 | Rubric item | Screen (URL) | What to show the panel | Tables |
 |---|---|---|---|
 | **Landing page** | `/` | Animated jeepney scene, features, Log In / Register buttons | – |
-| **Registration** | Register (`/register`) | Fill in name, email, password → account is created | `users`, `activity_logs` |
-| **Login** | Log In (`/login`), Admin Log In (`/admin/login`) | Wrong password shows an error; correct one opens the app | `users`, `activity_logs` |
+| **Registration** | Register (`/register`) | 2-step sign-up like PH ride apps: first/last name, +63 mobile, email → password (show/hide, rules) + agree to Terms & Privacy | `users`, `activity_logs` |
+| **Login** | Log In (`/login`), Admin Log In (`/admin/login`) | Log in with email **or** mobile number; wrong password shows an error | `users`, `activity_logs` |
 | **Data entry** (text fields → MySQL) | Admin → Boarding Points → **+ Add Boarding Point** | Type name, landmark hint, street, barangay, click the map → Save | `boarding_points` |
 | **Display** (MySQL → UI) | Admin → Routes / Boarding Points; Commuter → Jeepney Codes, Route Results | Lists and search results come from the database | all |
 | **Update** | Admin → Boarding Points → click a row → edit → Save (also Edit Route) | Change the landmark hint, save, the table refreshes | `boarding_points` |
@@ -228,7 +248,7 @@ landmarks >── boarding_points                            ← "Ayala" → Aya
 
 | Table | Purpose |
 |---|---|
-| `users` | Commuters and admins (`role`), `status` for deactivation, bcrypt `password_hash` |
+| `users` | Commuters and admins (`role`): `first_name`, `last_name`, `full_name` (generated column), unique `mobile` (+63 format), unique `email`, bcrypt `password_hash`, `status` for deactivation, `terms_accepted_at` |
 | `boarding_points` | Places where you board/alight, pinned with latitude/longitude. `is_transfer_point` marks transfer nodes. |
 | `jeepney_routes` | Jeepney code (17B, 13C…), name, `vehicle_type` traditional/modern, route path |
 | `route_stops` | Ordered stops of each route (`stop_order`). Consecutive stops = graph edges. |
@@ -261,8 +281,9 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | POST | `/auth/register` | public | Create commuter account |
-| POST | `/auth/login` | public | Log in (`portal: "admin"` for admin panel) |
+| POST | `/auth/login` | public | Log in with email or mobile (`portal: "admin"` for admin panel) |
 | POST | `/auth/logout` | logged in | Records the logout |
+| GET | `/auth/check?email=&mobile=` | public | Is the email / mobile already registered? (sign-up step 1) |
 | GET | `/auth/me` | logged in | Current user |
 | GET / PUT | `/profile` | logged in | View / update profile and password |
 | GET | `/places/suggest?q=` | commuter | Autocomplete for origin/destination |

@@ -6,11 +6,20 @@
 -- against the Cebu City Transport Office / LTFRB route list (LPTRP
 -- 2024–2028) during the route data survey before the final defense.
 --
--- User accounts are NOT here. They are created by
--- backend/scripts/initDb.js so the passwords are bcrypt-hashed.
+-- Run AFTER schema.sql. Works in MySQL Workbench (open the file,
+-- then Query > Execute All, the lightning-bolt icon) or with
+-- npm run db:init.
 -- =============================================================
 
 USE routeit;
+
+-- ---------------- Demo accounts ----------------
+-- Passwords are stored as bcrypt hashes, never as plain text.
+--   admin@routeit.local  /  Admin@123
+--   juan@routeit.local   /  Commuter@123   (mobile 0917 123 4567)
+INSERT INTO users (id, first_name, last_name, mobile, email, password_hash, role, terms_accepted_at) VALUES
+  (1, 'ROUTE IT', 'Admin',     NULL,            'admin@routeit.local', '$2a$10$SnA/jdmI/OIyuD6nk5Px7eAJ15H47mu.6EP/8/n5ZVmRX9tKSykuS', 'admin',    NOW()),
+  (2, 'Juan',     'Dela Cruz', '+639171234567', 'juan@routeit.local',  '$2a$10$VuObiJb2flwhw61dWqygL./5WdsDSyiGYQMJtkbXhEGw.2qrw5UgK', 'commuter', NOW());
 
 -- ---------------- Boarding points (graph nodes) ----------------
 INSERT INTO boarding_points (id, name, landmark_hint, street, barangay, latitude, longitude, is_transfer_point) VALUES

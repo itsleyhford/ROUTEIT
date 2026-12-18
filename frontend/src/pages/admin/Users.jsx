@@ -39,7 +39,7 @@ export default function Users() {
     <>
       <div className="admin-header"><h1>User Accounts</h1></div>
       <div className="toolbar">
-        <input className="input" placeholder="Search name or email" value={filters.q} onChange={set('q')} />
+        <input className="input" placeholder="Search name, email or mobile" value={filters.q} onChange={set('q')} />
         <select className="input" style={{ maxWidth: 160 }} value={filters.status} onChange={set('status')}>
           <option value="">All status</option><option value="active">Active</option><option value="deactivated">Deactivated</option>
         </select>
@@ -56,7 +56,7 @@ export default function Users() {
             <tbody>
               {users?.map((u) => (
                 <tr key={u.id} className="clickable" onClick={() => { setNotice(''); open(u.id); }}>
-                  <td><strong>{u.full_name}</strong><div className="caption">{u.email}</div></td>
+                  <td><strong>{u.full_name}</strong><div className="caption">{u.email}{u.mobile ? ` · ${u.mobile}` : ''}</div></td>
                   <td style={{ textTransform: 'capitalize' }}>{u.role}</td>
                   <td><span className={`pill ${u.status}`}>{u.status}</span></td>
                 </tr>
@@ -67,7 +67,15 @@ export default function Users() {
         {selected ? (
           <div className="card stack">
             <h2>{selected.user.full_name}</h2>
-            <p className="muted" style={{ margin: 0 }}>{selected.user.email} · {selected.user.role}</p>
+            <dl className="caption detail-list">
+              <dt>First name</dt><dd>{selected.user.first_name}</dd>
+              <dt>Last name</dt><dd>{selected.user.last_name}</dd>
+              <dt>Mobile</dt><dd>{selected.user.mobile || '—'}</dd>
+              <dt>Email</dt><dd>{selected.user.email}</dd>
+              <dt>Role</dt><dd style={{ textTransform: 'capitalize' }}>{selected.user.role}</dd>
+              <dt>Status</dt><dd><span className={`pill ${selected.user.status}`}>{selected.user.status}</span></dd>
+              <dt>Agreed to terms</dt><dd>{selected.user.terms_accepted_at || '—'}</dd>
+            </dl>
             <p className="caption">Joined {selected.user.created_at} · Last login {selected.user.last_login_at || 'never'} · {selected.savedCount} saved route(s)</p>
             <div className="row">
               {selected.user.status === 'active'
