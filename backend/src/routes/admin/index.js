@@ -5,6 +5,7 @@ import * as points from '../../controllers/admin/boardingPoints.controller.js';
 import * as landmarks from '../../controllers/admin/landmarks.controller.js';
 import * as users from '../../controllers/admin/users.controller.js';
 import * as logs from '../../controllers/admin/activityLogs.controller.js';
+import * as dashboard from '../../controllers/admin/dashboard.controller.js';
 import asyncHandler from '../../utils/asyncHandler.js';
 
 const router = Router();
@@ -17,6 +18,9 @@ function crud(path, c) {
   router.put(`${path}/:id`, asyncHandler(c.update));
   router.delete(`${path}/:id`, asyncHandler(c.remove));
 }
+
+// Dashboard
+router.get('/dashboard', asyncHandler(dashboard.getDashboard));
 
 // Route Data Management
 crud('/routes', routes);

@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 
 // Desktop-first admin frame with a side navigation.
 const LINKS = [
+  { to: '/admin/dashboard', label: 'Dashboard' },
   { to: '/admin/routes', label: 'Routes' },
   { to: '/admin/boarding-points', label: 'Boarding Points' },
   { to: '/admin/landmarks', label: 'Landmarks & Aliases' },

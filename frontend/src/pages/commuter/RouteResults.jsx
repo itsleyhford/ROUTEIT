@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import TopBar from '../../components/TopBar.jsx';
 import RouteOptionCard from '../../components/RouteOptionCard.jsx';
 import { api, qs } from '../../api/client.js';
+import { addRecentSearch } from '../../utils/recentSearches.js';
 
 export default function RouteResults() {
   const [params] = useSearchParams();
@@ -13,7 +14,10 @@ export default function RouteResults() {
   useEffect(() => {
     setState({ loading: true, error: '', data: null });
     api.get(`/search/routes${qs(Object.fromEntries(params))}`)
-      .then((data) => setState({ loading: false, error: '', data }))
+      .then((data) => {
+        addRecentSearch(data.origin, data.destination);
+        setState({ loading: false, error: '', data });
+      })
       .catch((err) => setState({ loading: false, error: err.message, data: null }));
   }, [params]);
 

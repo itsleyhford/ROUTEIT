@@ -16,7 +16,7 @@ export default function AdminLogin() {
     setError('');
     try {
       await login(form.email, form.password, 'admin');
-      navigate('/admin/routes', { replace: true });
+      navigate('/admin/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

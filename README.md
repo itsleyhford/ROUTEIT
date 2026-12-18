@@ -156,7 +156,7 @@ npm run dev
 
 - Landing page: http://localhost:5173
 - Commuter app: http://localhost:5173/login (best viewed in the browser's phone view, F12 → device toolbar)
-- Admin panel: http://localhost:5173/admin/login
+- Admin panel: http://localhost:5173/admin/login (opens the Dashboard after log in)
 - API health check: http://localhost:5000/api/health
 
 ### Useful scripts
@@ -188,6 +188,8 @@ Log in with the demo accounts above. Every item below reads from or writes to My
 | Rubric item | Screen (URL) | What to show the panel | Tables |
 |---|---|---|---|
 | **Landing page** | `/` | Animated jeepney scene, features, Log In / Register buttons | – |
+| **Admin dashboard** | `/admin/dashboard` (opens after admin log in) | Live MySQL counts (routes, boarding points, landmarks, commuters active/deactivated, sign-ups this week, saved routes), activity for the last 7 days, most saved routes, recent activity, newest commuters, quick links | all (`COUNT`, `GROUP BY`) |
+| **Commuter dashboard** | `/home` (opens after log in) | Greeting, origin → destination search, recent searches, saved-route count and latest saved routes, common jeepney codes | `saved_routes`, `jeepney_routes` |
 | **Registration** | Register (`/register`) | 2-step sign-up like PH ride apps: first/last name, +63 mobile, email → password (show/hide, rules) + agree to Terms & Privacy | `users`, `activity_logs` |
 | **Login** | Log In (`/login`), Admin Log In (`/admin/login`) | Log in with email **or** mobile number; wrong password shows an error | `users`, `activity_logs` |
 | **Data entry** (text fields → MySQL) | Admin → Boarding Points → **+ Add Boarding Point** | Type name, landmark hint, street, barangay, click the map → Save | `boarding_points` |
@@ -219,6 +221,7 @@ The same pattern is used when a commuter saves a route (`saved_routes` + `activi
 
 | Module | Who | Backend | Frontend pages |
 |---|---|---|---|
+| Dashboards | Commuter, Admin | `admin/dashboard.controller.js` | Home (commuter), Dashboard (admin) |
 | Account Management | Commuter, Admin | `auth.controller.js`, `profile.controller.js` | Login, Register, Profile, Admin Login, Admin Profile |
 | Route Search Management | Commuter | `search.controller.js` + `services/routeFinder.js` | Home, Route Results, Jeepney Codes |
 | Navigation Guidance Management | Commuter | `routeFinder.js → buildSteps()` | Route Details (steps + map), Code Details |
@@ -299,6 +302,7 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 | PATCH | `/admin/users/:id/status` | admin | Deactivate or reactivate |
 | POST | `/admin/users/:id/reset` | admin | Reset account (temporary password) |
 | GET | `/admin/activity-logs?from=&to=&action=` | admin | Logs by date range |
+| GET | `/admin/dashboard` | admin | Dashboard counts, 7-day activity, most saved routes, recent activity |
 
 ---
 

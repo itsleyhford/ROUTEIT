@@ -16,6 +16,7 @@ import SavedRoutes from './pages/commuter/SavedRoutes.jsx';
 import Profile from './pages/commuter/Profile.jsx';
 
 import AdminLogin from './pages/admin/AdminLogin.jsx';
+import Dashboard from './pages/admin/Dashboard.jsx';
 import RouteList from './pages/admin/RouteList.jsx';
 import RouteForm from './pages/admin/RouteForm.jsx';
 import BoardingPoints from './pages/admin/BoardingPoints.jsx';
@@ -49,7 +50,8 @@ export default function App() {
       {/* Admin */}
       <Route element={<ProtectedRoute role="admin" redirectTo="/admin/login" />}>
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="routes" replace />} />
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />               {/* Admin dashboard */}
           <Route path="routes" element={<RouteList />} />                  {/* 51 */}
           <Route path="routes/new" element={<RouteForm />} />              {/* 52 */}
           <Route path="routes/:id" element={<RouteForm />} />              {/* 53 / 54 */}
