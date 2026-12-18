@@ -13,7 +13,9 @@ export async function list(req, res) {
   const q = String(req.query.q || '').trim();
   const type = VEHICLE_TYPES.includes(req.query.type) ? req.query.type : '';
   const routes = await query(
-    `SELECT r.id, r.code, r.name, r.vehicle_type, r.is_active, r.updated_at, COUNT(s.id) AS stop_count
+    `SELECT r.id, r.code, r.name, r.vehicle_type, r.is_active, r.updated_at, COUNT(s.id) AS stop_count,
+            (SELECT ROUND(AVG(rating), 1) FROM route_ratings WHERE route_id = r.id) AS avg_rating,
+            (SELECT COUNT(*) FROM route_ratings WHERE route_id = r.id) AS rating_count
        FROM jeepney_routes r LEFT JOIN route_stops s ON s.route_id = r.id
       WHERE (? = '' OR r.code LIKE ? OR r.name LIKE ?) AND (? = '' OR r.vehicle_type = ?)
       GROUP BY r.id ORDER BY r.code`,

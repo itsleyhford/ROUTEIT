@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PlaceInput from '../../components/PlaceInput.jsx';
 import CodeBadge from '../../components/CodeBadge.jsx';
+import NearbyStops from '../../components/NearbyStops.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
 import { getRecentSearches, clearRecentSearches } from '../../utils/recentSearches.js';
@@ -42,8 +43,10 @@ export default function Home() {
           <PlaceInput label="Destination" value={destination} onChange={setDestination} placeholder="e.g. Ayala, SM, Carbon" />
           <button className="btn btn-primary" disabled={!origin.trim() || !destination.trim()}>Find routes</button>
         </form>
+        <div className="home-recent">
+          <NearbyStops onStart={(p) => setOrigin(p.name)} />
         {recent.length > 0 && (
-          <div className="home-recent">
+          <>
             <span className="caption">Recent:</span>
             {recent.map((r) => (
               <button
@@ -56,8 +59,9 @@ export default function Home() {
               </button>
             ))}
             <button type="button" className="link-btn caption" onClick={() => { clearRecentSearches(); setRecent([]); }}>Clear</button>
-          </div>
+          </>
         )}
+        </div>
       </section>
 
       <div className="home-grid">

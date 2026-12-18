@@ -18,6 +18,7 @@ import SavedRoutes from './pages/commuter/SavedRoutes.jsx';
 import Profile from './pages/commuter/Profile.jsx';
 
 import Reports from './pages/admin/Reports.jsx';
+import Ratings from './pages/admin/Ratings.jsx';
 import AdminLogin from './pages/admin/AdminLogin.jsx';
 import Dashboard from './pages/admin/Dashboard.jsx';
 import RouteList from './pages/admin/RouteList.jsx';
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="users" element={<Users />} />                       {/* 59 / 60 */}
           <Route path="activity-logs" element={<ActivityLogs />} />        {/* 61 */}
           <Route path="reports" element={<Reports />} />                   {/* Route issue reports */}
+          <Route path="ratings" element={<Ratings />} />                   {/* Route ratings */}
           <Route path="profile" element={<AdminProfile />} />              {/* 62 */}
         </Route>
       </Route>

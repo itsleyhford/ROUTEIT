@@ -6,6 +6,7 @@ import CodeBadge from '../../components/CodeBadge.jsx';
 import RouteMap from '../../components/RouteMap.jsx';
 import Toast from '../../components/Toast.jsx';
 import ReportModal from '../../components/ReportModal.jsx';
+import RatingPanel from '../../components/RatingPanel.jsx';
 import { api } from '../../api/client.js';
 
 export default function RouteDetails() {
@@ -14,6 +15,7 @@ export default function RouteDetails() {
   const [saved, setSaved] = useState(Boolean(state?.savedId));
   const [error, setError] = useState('');
   const [reporting, setReporting] = useState(false);
+  const [rateLeg, setRateLeg] = useState(0);
 
   if (!state?.option) return <Navigate to="/home" replace />;
   const { option, origin, destination } = state;
@@ -67,6 +69,15 @@ export default function RouteDetails() {
               {option.steps.map((s, i) => <li key={i} className={s.type}>{s.text}</li>)}
             </ol>
           </section>
+          {option.legs.length > 1 && (
+            <div className="row" role="tablist" aria-label="Which jeepney to rate">
+              <span className="caption">Rate:</span>
+              {option.legs.map((l, i) => (
+                <button key={l.routeId} type="button" role="tab" aria-selected={rateLeg === i} className={`chip ${rateLeg === i ? 'chip-on' : ''}`} onClick={() => setRateLeg(i)}>{l.code}</button>
+              ))}
+            </div>
+          )}
+          <RatingPanel key={option.legs[rateLeg]?.routeId} routeId={option.legs[rateLeg]?.routeId} code={option.legs[rateLeg]?.code} compact />
         </div>
       </div>
       {reporting && (

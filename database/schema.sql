@@ -22,6 +22,7 @@ CREATE DATABASE IF NOT EXISTS routeit
 USE routeit;
 
 -- Drop in reverse dependency order so the script can be re-run.
+DROP TABLE IF EXISTS route_ratings;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS route_reports;
 DROP TABLE IF EXISTS activity_logs;
@@ -201,4 +202,22 @@ CREATE TABLE notifications (
   CONSTRAINT fk_notif_user   FOREIGN KEY (user_id)   REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_notif_report FOREIGN KEY (report_id) REFERENCES route_reports(id) ON DELETE CASCADE,
   KEY idx_notif_user (user_id, is_read)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- route_ratings: a commuter rates a jeepney route (1 to 5 stars + comment).
+-- One rating per commuter per route; rating again updates it.
+-- ---------------------------------------------------------------------
+CREATE TABLE route_ratings (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  route_id    INT UNSIGNED NOT NULL,
+  rating      TINYINT UNSIGNED NOT NULL,
+  comment     VARCHAR(500) NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rating_user  FOREIGN KEY (user_id)  REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_rating_route FOREIGN KEY (route_id) REFERENCES jeepney_routes(id) ON DELETE CASCADE,
+  CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 5),
+  UNIQUE KEY uq_rating_user_route (user_id, route_id)
 ) ENGINE=InnoDB;

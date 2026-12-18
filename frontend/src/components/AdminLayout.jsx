@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/admin/boarding-points', label: 'Boarding Points' },
   { to: '/admin/landmarks', label: 'Landmarks & Aliases' },
   { to: '/admin/reports', label: 'Route Reports' },
+  { to: '/admin/ratings', label: 'Route Ratings' },
   { to: '/admin/users', label: 'User Accounts' },
   { to: '/admin/activity-logs', label: 'Activity Logs' },
   { to: '/admin/profile', label: 'My Profile' },

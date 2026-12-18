@@ -96,3 +96,18 @@ INSERT INTO route_reports (id, user_id, route_id, issue_type, route_summary, mes
 
 INSERT INTO notifications (user_id, report_id, message, is_read, created_at) VALUES
   (2, 1, 'Your report about 12L was resolved: Thanks Juan! We checked with the drivers and updated the 12L path.', TRUE, NOW() - INTERVAL 1 DAY);
+
+-- A few more sample commuters, so route ratings have something to average.
+-- (Same demo password as Juan: Commuter@123)
+INSERT INTO users (id, first_name, last_name, mobile, email, password_hash, role, terms_accepted_at) VALUES
+  (3, 'Maria', 'Santos', '+639181112222', 'maria@routeit.local', '$2a$10$VuObiJb2flwhw61dWqygL./5WdsDSyiGYQMJtkbXhEGw.2qrw5UgK', 'commuter', NOW()),
+  (4, 'Paolo', 'Reyes',  '+639193334444', 'paolo@routeit.local', '$2a$10$VuObiJb2flwhw61dWqygL./5WdsDSyiGYQMJtkbXhEGw.2qrw5UgK', 'commuter', NOW());
+
+-- Sample route ratings (1–5 stars)
+INSERT INTO route_ratings (user_id, route_id, rating, comment) VALUES
+  (2, 1, 4, 'Frequent trips, but crowded at rush hour.'),
+  (3, 1, 5, 'Fastest way from IT Park to Carbon.'),
+  (4, 1, 3, NULL),
+  (2, 2, 4, 'Easy ride from USC TC to Colon.'),
+  (3, 6, 5, 'Modern jeep is air-conditioned and clean.'),
+  (4, 3, 2, 'Long wait at Lahug in the afternoon.');

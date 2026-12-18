@@ -127,7 +127,7 @@ Pick **one** of these. Both give the same result.
 1. Open your **Local instance** connection.
 2. **File → Open SQL Script…** → choose `database/schema.sql` → click the **lightning bolt** (Execute All, `Ctrl+Shift+Enter`).
 3. **File → Open SQL Script…** → choose `database/seed.sql` → click the **lightning bolt** again.
-4. In the **Schemas** panel, click the refresh icon. You should see the `routeit` database with 10 tables.
+4. In the **Schemas** panel, click the refresh icon. You should see the `routeit` database with 11 tables.
 
 Order matters: `schema.sql` first (it creates the database and tables), then `seed.sql` (sample data and demo accounts). Both files start with `USE routeit;`, so you don't need to pick a default schema.
 
@@ -143,6 +143,7 @@ Either way you get the `routeit` database, sample Cebu routes, and two demo acco
 |---|---|---|
 | Admin | `admin@routeit.local` | `Admin@123` |
 | Commuter | `juan@routeit.local` or mobile `0917 123 4567` | `Commuter@123` |
+| More commuters (for ratings) | `maria@routeit.local`, `paolo@routeit.local` | `Commuter@123` |
 
 > ⚠️ Running `schema.sql` (or `db:init`) **deletes and recreates** all tables. Run it again after pulling changes to `database/schema.sql`, or whenever you want a clean demo database.
 
@@ -198,6 +199,9 @@ Log in with the demo accounts above. Every item below reads from or writes to My
 | **Delete** | Admin → Routes → **Delete** (also Saved Routes → Remove) | Confirmation dialog, then the row is gone | `jeepney_routes` (+ its `route_stops` via ON DELETE CASCADE) |
 | **Transaction** (2 actors) | Admin → User Accounts → select a commuter → **Deactivate / Reactivate / Reset account** | The **Administrator** changes the **Commuter's** account. The commuter is locked out on their next request (try it in a second browser). | `users` + `activity_logs` in one transaction |
 | **Transaction #2** (2 actors, both act) | Commuter → Route Details → **⚑ Report a problem**; Admin → **Route Reports** → reply → **Mark resolved / Dismiss**; Commuter → 🔔 bell and **My Reports** | The **Commuter** reports a wrong stop or code. The **Administrator** replies and resolves it. The commuter sees the reply. | `route_reports` + `notifications` + `activity_logs` in one transaction |
+| **Data entry #2 + display** | Commuter → Jeepney Codes → a code → **Ratings** (also *Rate* on Route Details); Admin → **Route Ratings** | Commuter gives 1–5 stars and a comment (rating again updates it). Admin sees the average, star breakdown and latest comments per route; Routes list has a Rating column | `route_ratings` (`AVG`, `GROUP BY`, `ON DUPLICATE KEY UPDATE`) |
+| **Activity log filters + CSV** | Admin → Activity Logs | Filter by date range, action and user name/email; **Export CSV** downloads every matching row (opens in Excel) | `activity_logs` + `users` |
+| **Use my location** | Commuter → Home → **◎ Use my location** | Browser location → 5 nearest boarding points (haversine distance) with their jeepney codes → **Start here** fills the starting point. If location is denied or unavailable, a map of all boarding points appears so you can click your start instead | `boarding_points`, `route_stops` |
 | **Route path editor** | Admin → Routes → + Add Route / click a route | Click boarding points on the map in order, drag or ↑ ↓ to reorder, × to remove, Save | `jeepney_routes` + `route_stops` + `activity_logs` in one transaction |
 
 ### How the transaction works
@@ -243,6 +247,8 @@ COMMIT   -- or ROLLBACK, e.g. if the report was already handled (409)
 | Saved Routes Management | Commuter | `savedRoutes.controller.js` | Saved Routes |
 | Route Data Management | Admin | `admin/routes`, `admin/boardingPoints`, `admin/landmarks` | Routes, Add/Edit Route, Boarding Points, Landmarks & Aliases |
 | User and Activity Management | Admin | `admin/users`, `admin/activityLogs`, `services/activityLog.js` | User Accounts, Activity Logs |
+| Route Ratings | Commuter, Admin | `ratings.controller.js`, `admin/ratings.controller.js` | Code Details, Route Details (Rate); Route Ratings, Routes (admin) |
+| Nearest boarding point | Commuter | `search.controller.js → nearest()` | Home (Use my location) |
 | Route Reports (feedback) | Commuter, Admin | `reports.controller.js`, `admin/reports.controller.js` | Report a problem (Route/Code Details), My Reports, bell; Route Reports (admin) |
 
 > The AI Chatbot module from the FDD is **not included** in this version, by the team's decision.
@@ -253,7 +259,7 @@ Out of scope (Project Charter): fare computation, real-time vehicle tracking, na
 
 ## Database design
 
-10 tables (`database/schema.sql`):
+11 tables (`database/schema.sql`):
 
 ```
 users ─────────────┬──< saved_routes >── boarding_points (origin, destination)
@@ -275,6 +281,7 @@ landmarks >── boarding_points                            ← "Ayala" → Aya
 | `saved_routes` | A commuter's saved trip, including a JSON snapshot of the chosen option |
 | `activity_logs` | Who did what and when (login, add route, deactivate account…), filtered by date in the admin panel |
 | `route_reports` | Problems commuters report about a route (`issue_type`, message), with `status` pending / resolved / dismissed, the admin's reply, who resolved it and when |
+| `route_ratings` | 1–5 star rating + optional comment per commuter per route (`UNIQUE (user_id, route_id)`, `CHECK rating BETWEEN 1 AND 5`) |
 | `notifications` | Messages to a commuter (e.g. "Your report about 17B was resolved"), written in the same transaction as the resolve step; `is_read` drives the bell |
 
 ---
@@ -313,6 +320,12 @@ All endpoints start with `/api`. Logged-in endpoints need the header `Authorizat
 | GET | `/jeepney-routes/:code` | commuter | Route path and stops of one code |
 | GET / POST | `/saved-routes` | commuter | List / save a route |
 | GET / DELETE | `/saved-routes/:id` | commuter | Open / remove a saved route |
+| GET | `/places/nearest?lat=&lng=` | commuter | 5 closest boarding points with distance and codes |
+| GET | `/places/points` | commuter | All boarding points (fallback map when location is off) |
+| GET | `/jeepney-routes/:id/ratings` | commuter | Average, star breakdown, my rating, latest comments |
+| PUT | `/jeepney-routes/:id/rating` | commuter | Save or update my 1–5 star rating |
+| GET | `/admin/ratings` | admin | Average rating per route + latest comments |
+| GET | `/admin/activity-logs/export?from=&to=&action=&user=` | admin | Download the filtered logs as CSV |
 | POST | `/reports` | commuter | Report a problem with a route |
 | GET | `/reports/mine` | commuter | My reports with status and admin reply |
 | GET / POST | `/notifications`, `/notifications/read` | commuter | Bell: latest notifications, mark all read |

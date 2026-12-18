@@ -30,13 +30,15 @@ function FitToPoints({ points }) {
 /** Round red marker with the stop's number, used by the route path editor. */
 const numberIcon = (n) => L.divIcon({ className: 'num-marker', html: `<span>${n}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
 
-export default function RouteMap({ legs, stops, pin, onPick, choices, onChoose, tall = false }) {
+export default function RouteMap({ legs, stops, pin, onPick, choices, onChoose, chooseHint = 'click to add', tall = false }) {
   const lines = legs
     ? legs.map((l) => l.stops)
     : stops ? [stops] : [];
   const allPoints = lines.flat();
   const fitSource = choices && allPoints.length < 2 ? choices : allPoints;
-  const fitPoints = pin ? [[pin.latitude, pin.longitude]] : fitSource.map((p) => [p.latitude, p.longitude]);
+  const fitPoints = pin && !choices
+    ? [[pin.latitude, pin.longitude]]
+    : [...fitSource, ...(pin ? [pin] : [])].map((p) => [p.latitude, p.longitude]);
   const chosen = new Set(allPoints.map((p) => p.id));
   const center = pin ? [pin.latitude, pin.longitude] : allPoints[0] ? [allPoints[0].latitude, allPoints[0].longitude] : CEBU_CENTER;
 
@@ -52,7 +54,7 @@ export default function RouteMap({ legs, stops, pin, onPick, choices, onChoose, 
         ))}
         {choices?.filter((p) => !chosen.has(p.id)).map((p) => (
           <CircleMarker key={`c${p.id}`} center={[p.latitude, p.longitude]} radius={8} pathOptions={{ color: '#12355B', fillColor: '#FFFFFF', fillOpacity: 1, weight: 3 }} eventHandlers={{ click: () => onChoose(p) }}>
-            <Tooltip>{p.name} · click to add</Tooltip>
+            <Tooltip>{p.name} · {chooseHint}</Tooltip>
           </CircleMarker>
         ))}
         {choices && allPoints.map((p, i) => (

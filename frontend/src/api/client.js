@@ -31,6 +31,22 @@ async function request(method, path, body) {
   return data;
 }
 
+/** Downloads a file (e.g. CSV) from a logged-in endpoint and saves it in the browser. */
+export async function download(path, fallbackName) {
+  const res = await fetch(`${BASE_URL}${path}`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Download failed (${res.status})`);
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 /** Builds "?a=1&b=2" from an object, skipping empty values. */
 export function qs(params) {
   const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '');

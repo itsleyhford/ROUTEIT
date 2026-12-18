@@ -6,6 +6,7 @@ import CodeBadge from '../../components/CodeBadge.jsx';
 import RouteMap from '../../components/RouteMap.jsx';
 import ReportModal from '../../components/ReportModal.jsx';
 import Toast from '../../components/Toast.jsx';
+import RatingPanel from '../../components/RatingPanel.jsx';
 import { api } from '../../api/client.js';
 
 export default function CodeDetails() {
@@ -37,6 +38,8 @@ export default function CodeDetails() {
       {data && (
         <div className="split-view wide-map">
           <div className="sticky-panel"><RouteMap stops={data.stops} tall /></div>
+          <div className="stack">
+          <RatingPanel routeId={data.route.id} code={data.route.code} />
           <section className="card">
             <h3>Stops</h3>
             <ol className="steps">
@@ -49,6 +52,7 @@ export default function CodeDetails() {
               ))}
             </ol>
           </section>
+          </div>
         </div>
       )}
       {reporting && data && (
