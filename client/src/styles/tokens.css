@@ -1,0 +1,48 @@
+/* ROUTE IT Design System v1 tokens (approved by the team).
+   Change a value here and it updates everywhere. */
+:root {
+  /* Brand */
+  --red-600: #C8102E;      /* primary: buttons, active states */
+  --red-pressed: #9E0B23;
+  --red-tint: #FDECEE;
+  --navy-800: #12355B;     /* secondary: headers, modern jeepney badge */
+  --navy-tint: #E8EEF5;
+  --yellow-400: #FFC72C;   /* accent: traditional jeepney badge (ink text only) */
+
+  /* Status */
+  --success: #1E7B3C;
+  --warning: #A8540A;
+  --error: #B3261E;
+
+  /* Neutrals */
+  --ink: #14171C;
+  --grey-700: #5B636D;
+  --grey-400: #8A929C;
+  --grey-200: #D5D9DE;
+  --grey-100: #F4F5F7;
+  --white: #FFFFFF;
+
+  /* Typography (Barlow only) */
+  --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-code: 32px;  /* big jeepney code on route cards */
+  --fs-h1: 28px;
+  --fs-h2: 22px;
+  --fs-h3: 18px;
+  --fs-body: 16px;
+  --fs-caption: 13px;
+
+  /* 8-pt spacing grid */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;   /* side margin on mobile */
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 8px rgba(20, 23, 28, 0.08);
+  --tap: 44px;    /* minimum tap target */
+  --mobile-max: 480px;
+}
