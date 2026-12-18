@@ -112,9 +112,6 @@
 .admin-band > div { max-width: 640px; }
 .admin-band p { opacity: 0.85; margin: 0; }
 
-.final-cta { text-align: center; padding: clamp(48px, 7vw, 80px) var(--sp-4); background: var(--yellow-400); }
-.final-cta .btn { min-height: 52px; padding: 0 var(--sp-6); font-size: 17px; }
-.l-footer { display: flex; gap: var(--sp-3); align-items: center; justify-content: center; flex-wrap: wrap; padding: var(--sp-5) var(--sp-4); color: var(--grey-700); font-size: var(--fs-caption); text-align: center; }
 
 @media (max-width: 720px) {
   .l-links { display: none; }

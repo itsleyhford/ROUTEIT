@@ -164,15 +164,6 @@ export default function Landing() {
         <Link to="/admin/login" className="btn btn-outline-light">Administrator log in</Link>
       </section>
 
-      <section className="final-cta">
-        <h2>Ready for your next ride?</h2>
-        <Link to={user ? appLink : '/register'} className="btn btn-primary">{user ? 'Open ROUTE IT' : 'Create your free account'}</Link>
-      </section>
-
-      <footer className="l-footer">
-        <span className="logo-plate small">ROUTE IT</span>
-        <span>A Web-Based Jeepney Route Identification and Navigation System · BSIT, University of Cebu Banilad</span>
-      </footer>
     </div>
   );
 }
